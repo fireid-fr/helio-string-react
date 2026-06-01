@@ -1,0 +1,222 @@
+/* =====================================================================
+ * Landing Page — Dark Theme
+ * ===================================================================== */
+
+.landing-page {
+  position: relative; min-height: calc(100vh - 48px);
+  display: flex; flex-direction: column; gap: 0;
+}
+
+/* ─── Canvas bg ─── */
+.landing-stars {
+  position: fixed; top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  pointer-events: none; z-index: 0;
+  opacity: 0.6;
+}
+
+/* ─── Hero ─── */
+.landing-hero {
+  position: relative; z-index: 1;
+  text-align: center; padding: 64px 24px 40px;
+  max-width: 720px; margin: 0 auto;
+}
+
+.landing-hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 16px; margin-bottom: 20px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  font-size: 11px; font-weight: 600; color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+.landing-hero-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-solar);
+  display: inline-block;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.landing-hero-title {
+  display: flex; flex-direction: column; gap: 4px;
+  margin: 0 0 24px;
+}
+.landing-hero-title-main {
+  font-size: 56px; font-weight: 900; line-height: 1;
+  font-family: var(--font-display);
+  background: linear-gradient(135deg, #f97316 0%, #eab308 40%, #f97316 70%, #fb923c 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 4s ease-in-out infinite;
+}
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.landing-hero-title-sub {
+  font-size: 18px; font-weight: 600;
+  color: var(--text-secondary); letter-spacing: 1px;
+  font-family: var(--font-display);
+}
+
+.landing-hero-desc {
+  font-size: 14px; line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0; max-width: 640px; margin: 0 auto;
+}
+
+/* ─── Tools Section ─── */
+.landing-tools-section {
+  position: relative; z-index: 1;
+  padding: 24px 24px 48px;
+  max-width: 1280px; margin: 0 auto;
+}
+
+.landing-section-title {
+  font-size: 14px; font-weight: 700; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 1.5px;
+  margin: 0 0 24px; text-align: center;
+}
+
+.landing-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .landing-tools-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── Tool Card ─── */
+.landing-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  padding: 24px;
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.15, 0.65, 0.3, 1);
+  display: flex; flex-direction: column; gap: 14px;
+  cursor: default;
+}
+
+.landing-card-hovered {
+  border-color: var(--card-accent);
+  box-shadow: 0 0 30px rgba(from var(--card-accent) R G B / 0.12);
+  transform: translateY(-3px);
+}
+
+.landing-card-glow {
+  position: absolute; top: -80px; right: -80px;
+  width: 160px; height: 160px; border-radius: 50%;
+  opacity: 0.06; filter: blur(40px);
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.landing-card-hovered .landing-card-glow {
+  opacity: 0.15;
+}
+
+/* Card header */
+.landing-card-header {
+  display: flex; align-items: center; gap: 14px;
+}
+.landing-card-icon-wrap {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.landing-card-icon {
+  font-size: 24px; line-height: 1;
+}
+.landing-card-titles {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.landing-card-title {
+  font-size: 17px; font-weight: 800; margin: 0;
+  font-family: var(--font-display);
+  color: var(--text-primary);
+}
+.landing-card-subtitle {
+  font-size: 11px; font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Description */
+.landing-card-desc {
+  font-size: 12.5px; line-height: 1.65;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Features */
+.landing-card-features {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 5px 12px;
+}
+.landing-card-feature {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--text-secondary);
+  line-height: 1.4;
+}
+.landing-check-icon {
+  flex-shrink: 0;
+  color: var(--card-accent);
+  opacity: 0.8;
+}
+
+/* Button */
+.landing-card-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 8px 18px;
+  background: linear-gradient(135deg,
+    rgba(from var(--btn-accent) R G B / 0.08),
+    rgba(from var(--btn-accent) R G B / 0.03)
+  );
+  border: 1px solid rgba(from var(--btn-accent) R G B / 0.2);
+  border-radius: 8px;
+  color: var(--btn-accent);
+  font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-display);
+}
+.landing-card-btn:hover {
+  background: var(--btn-gradient);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 15px rgba(from var(--btn-accent) R G B / 0.3);
+  transform: translateY(-1px);
+}
+.landing-card-btn svg {
+  transition: transform 0.2s;
+}
+.landing-card-btn:hover svg {
+  transform: translateX(3px);
+}
+
+/* ─── Footer ─── */
+.landing-footer {
+  position: relative; z-index: 1;
+  text-align: center; padding: 32px 24px;
+  border-top: 1px solid var(--border-color);
+  margin-top: auto;
+}
+.landing-footer p {
+  font-size: 12px; color: var(--text-muted); margin: 0;
+}
+.landing-footer-standards {
+  font-size: 10px; margin-top: 4px; opacity: 0.6;
+  letter-spacing: 0.3px;
+}
