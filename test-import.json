@@ -1,0 +1,54 @@
+{
+  "projectName": "PLTS Atap 50 kWp — Test Project",
+  "location": "Jakarta, DKI Jakarta",
+  "capacityKw": "50",
+  "generated": "02 June 2026",
+  "categories": [
+    {
+      "id": 1,
+      "name": "System Layout Overview",
+      "items": [
+        {
+          "id": "1.1",
+          "text": "Menggambarkan keseluruhan sistem dengan layout yang jelas",
+          "status": "pass",
+          "comment": "Layout sesuai dengan site plan existing",
+          "rfpRef": "RFP §C.2"
+        },
+        {
+          "id": "1.2",
+          "text": "Informasi jumlah modul dan kapasitas total",
+          "status": "pass",
+          "comment": "81 modul × 620Wp = 50.22 kWp DC",
+          "rfpRef": "RFP §C.3"
+        },
+        {
+          "id": "1.3",
+          "text": "Koordinat lokasi dan orientasi modul",
+          "status": "check",
+          "comment": "Need verification from site survey"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Single Line Diagram",
+      "items": [
+        {
+          "id": "2.1",
+          "text": "Single line diagram dari PV array ke interconnection point",
+          "status": "pass",
+          "comment": "SLD tersedia dan sesuai standar",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "2.2",
+          "text": "Rating dan tipe semua komponen tercantum",
+          "status": "fail",
+          "comment": "MCB rating tidak tercantum di gambar",
+          "rfpRef": "RFP §C.4.b"
+        }
+      ]
+    }
+  ]
+}

@@ -82,12 +82,12 @@ function ToggleGroup<T extends string>({ options, value, onChange }: {
 const DEFAULT_INPUT: CableBreakerInput = {
   voltageOption: 'lv',
   lvVoltage: 220,
-  powerKw: 50,
+  powerKw: 0,
   cosPhi: 0.85,
   phases: 3,
   cableBrand: 'supreme',
   conductor: 'cu',
-  cableLength: 50,
+  cableLength: 0,
   installMethod: 'air',
   ambientTemp: 35,
 }
@@ -168,7 +168,8 @@ export default function CableBreakerPage() {
             <div className="cb-inline-group">
               <input
                 type="number" min={0.1} max={100000} step={0.1}
-                value={input.powerKw}
+                value={input.powerKw || ''}
+                placeholder="0"
                 onChange={e => set('powerKw', Math.max(0.1, parseFloat(e.target.value) || 0.1))}
                 className="cb-input cb-input-sm"
               />
@@ -223,7 +224,8 @@ export default function CableBreakerPage() {
             <div className="cb-inline-group">
               <input
                 type="number" min={1} max={5000} step={1}
-                value={input.cableLength}
+                value={input.cableLength || ''}
+                placeholder="0"
                 onChange={e => set('cableLength', Math.max(1, parseFloat(e.target.value) || 1))}
                 className="cb-input cb-input-sm"
               />

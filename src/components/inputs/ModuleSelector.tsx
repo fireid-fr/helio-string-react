@@ -32,56 +32,56 @@ export default function ModuleSelector() {
           <div className="form-group">
             <label>Pmax (W)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.module.pmp} onChange={e => updateModule({ ...config.module, pmp: parseFloat(e.target.value) || 0 })} />
+              <input type="number" value={config.module.pmp || ''} placeholder="0" onChange={e => updateModule({ ...config.module, pmp: parseFloat(e.target.value) || 0 })} />
               <span className="unit">W</span>
             </div>
           </div>
           <div className="form-group">
             <label>V<sub>oc</sub> (V)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.module.voc} onChange={e => updateModule({ ...config.module, voc: parseFloat(e.target.value) || 0 })} step="0.01" />
+              <input type="number" value={config.module.voc || ''} placeholder="0" onChange={e => updateModule({ ...config.module, voc: parseFloat(e.target.value) || 0 })} step="0.01" />
               <span className="unit">V</span>
             </div>
           </div>
           <div className="form-group">
             <label>V<sub>mp</sub> (V)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.module.vmp} onChange={e => updateModule({ ...config.module, vmp: parseFloat(e.target.value) || 0 })} step="0.01" />
+              <input type="number" value={config.module.vmp || ''} placeholder="0" onChange={e => updateModule({ ...config.module, vmp: parseFloat(e.target.value) || 0 })} step="0.01" />
               <span className="unit">V</span>
             </div>
           </div>
           <div className="form-group">
             <label>I<sub>sc</sub> (A)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.module.isc} onChange={e => updateModule({ ...config.module, isc: parseFloat(e.target.value) || 0 })} step="0.01" />
+              <input type="number" value={config.module.isc || ''} placeholder="0" onChange={e => updateModule({ ...config.module, isc: parseFloat(e.target.value) || 0 })} step="0.01" />
               <span className="unit">A</span>
             </div>
           </div>
           <div className="form-group">
             <label>I<sub>mp</sub> (A)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.module.imp} onChange={e => updateModule({ ...config.module, imp: parseFloat(e.target.value) || 0 })} step="0.01" />
+              <input type="number" value={config.module.imp || ''} placeholder="0" onChange={e => updateModule({ ...config.module, imp: parseFloat(e.target.value) || 0 })} step="0.01" />
               <span className="unit">A</span>
             </div>
           </div>
           <div className="form-group">
             <label>NOCT (°C)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.module.noct} onChange={e => updateModule({ ...config.module, noct: parseFloat(e.target.value) || 45 })} />
+              <input type="number" value={config.module.noct || ''} placeholder="0" onChange={e => updateModule({ ...config.module, noct: parseFloat(e.target.value) || 45 })} />
               <span className="unit">°C</span>
             </div>
           </div>
           <div className="form-group">
             <label>α I<sub>sc</sub> (%/°C)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.module.tcIsc} onChange={e => updateModule({ ...config.module, tcIsc: parseFloat(e.target.value) || 0 })} step="0.001" />
+              <input type="number" value={config.module.tcIsc || ''} placeholder="0" onChange={e => updateModule({ ...config.module, tcIsc: parseFloat(e.target.value) || 0 })} step="0.001" />
               <span className="unit">%/°C</span>
             </div>
           </div>
           <div className="form-group">
             <label>γ P<sub>max</sub> (%/°C)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.module.tcPmp} onChange={e => updateModule({ ...config.module, tcPmp: parseFloat(e.target.value) || 0 })} step="0.001" />
+              <input type="number" value={config.module.tcPmp || ''} placeholder="0" onChange={e => updateModule({ ...config.module, tcPmp: parseFloat(e.target.value) || 0 })} step="0.001" />
               <span className="unit">%/°C</span>
             </div>
           </div>

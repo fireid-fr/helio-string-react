@@ -5,7 +5,7 @@ import { ModuleSpec, InverterSpec } from './types'
 
 /* ================ Types ================ */
 
-export type TempMethod = 'noct' | 'manual'
+export type TempMethod = 'noct' | 'manual' | 'stc'
 
 export interface StringSizingInput {
   module: ModuleSpec
@@ -87,6 +87,9 @@ export function calculateStringSizing(input: StringSizingInput): StringSizingRes
   if (tempMethod === 'manual') {
     cellTempHot = input.manualTcHot
     cellTempCold = input.manualTcCold
+  } else if (tempMethod === 'stc') {
+    cellTempHot = 25
+    cellTempCold = 25
   } else {
     // NOCT method
     cellTempHot = calcCellTempHot(input.tempAmbientMax, mod.noct)

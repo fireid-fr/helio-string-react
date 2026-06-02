@@ -21,6 +21,8 @@ import CableBreakerPage from './components/cable-breaker/CableBreakerPage'
 import PFCPage from './components/pfc/PFCPage'
 import LandingPage from './components/landing/LandingPage'
 import StringSizingPage from './components/string-sizing/StringSizingPage'
+import DedReviewPage from './components/ded-review/DedReviewPage'
+import PdcVerifyPage from './components/pdc-verify/PdcVerifyPage'
 
 type VizTab = 'iv-curve' | 'schematic' | 'dimension' | 'safety'
 const TABS: { id: VizTab; label: string; icon: string }[] = [
@@ -175,6 +177,8 @@ function AppContent() {
                               type="number"
                               className="mppt-strings-input"
                               value={draftNs[idx] !== undefined ? draftNs[idx] : ns}
+                              min={result?.minNs ?? 1}
+                              max={result?.maxNs ?? 100}
                               onChange={e => {
                                 const raw = e.target.value
                                 setDraftNs(prev => ({ ...prev, [idx]: raw }))
@@ -191,6 +195,16 @@ function AppContent() {
                                   delete next[idx]
                                   return next
                                 })
+                                // Clamp Ns to safety bounds on blur
+                                if (result) {
+                                  const currentNs = config.string.mpptNs[idx]
+                                  const clampedNs = Math.max(result.minNs, Math.min(currentNs, result.maxNs))
+                                  if (clampedNs !== currentNs) {
+                                    const newNsArr = [...config.string.mpptNs]
+                                    newNsArr[idx] = clampedNs
+                                    updateString({ mpptNs: newNsArr })
+                                  }
+                                }
                               }}
                             />
                             <span className="mppt-input-label-sub">mod</span>
@@ -346,7 +360,7 @@ function AppContent() {
   )
 }
 
-type AppPage = 'home' | 'string-calc' | 'cable-breaker' | 'pfc' | 'string-sizing'
+type AppPage = 'home' | 'string-calc' | 'cable-breaker' | 'pfc' | 'string-sizing' | 'ded-review' | 'pdc-verify'
 
 const NAV_TABS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'home',          label: 'Home',                     icon: '🏠' },
@@ -354,6 +368,8 @@ const NAV_TABS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'cable-breaker', label: 'Cable & Breaker Sizing',   icon: '⚡' },
   { id: 'pfc',           label: 'Power Factor Correction',   icon: '🔋' },
   { id: 'string-sizing', label: 'String Sizing Quick Check', icon: '⚙️' },
+  { id: 'ded-review',    label: 'DED QC Review',             icon: '📋' },
+  { id: 'pdc-verify',    label: 'PDC Verification',           icon: '🔌' },
 ]
 
 export default function App() {
@@ -390,8 +406,14 @@ export default function App() {
         <CableBreakerPage />
       ) : page === 'pfc' ? (
         <PFCPage />
-      ) : (
+      ) : page === 'string-sizing' ? (
         <StringSizingPage />
+      ) : page === 'ded-review' ? (
+        <DedReviewPage />
+      ) : page === 'pdc-verify' ? (
+        <PdcVerifyPage />
+      ) : (
+        <LandingPage onNavigate={setPage} />
       )}
     </div>
   )

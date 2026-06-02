@@ -25,10 +25,10 @@ export default function StringSizingPage() {
 
   // Temperature inputs
   const [tempMethod, setTempMethod] = useState<TempMethod>('noct')
-  const [ambMin, setAmbMin] = useState(-10)
-  const [ambMax, setAmbMax] = useState(40)
-  const [manualHot, setManualHot] = useState(70)
-  const [manualCold, setManualCold] = useState(-10)
+  const [ambMin, setAmbMin] = useState(0)
+  const [ambMax, setAmbMax] = useState(0)
+  const [manualHot, setManualHot] = useState(0)
+  const [manualCold, setManualCold] = useState(0)
 
   // Draft states untuk free typing
   const [draftAmbMin, setDraftAmbMin] = useState<string | undefined>(undefined)
@@ -135,6 +135,10 @@ export default function StringSizingPage() {
                 onClick={() => setTempMethod('noct')}
               >NOCT</button>
               <button
+                className={`ss-toggle-btn ${tempMethod === 'stc' ? 'active' : ''}`}
+                onClick={() => setTempMethod('stc')}
+              >STC</button>
+              <button
                 className={`ss-toggle-btn ${tempMethod === 'manual' ? 'active' : ''}`}
                 onClick={() => setTempMethod('manual')}
               >Manual</button>
@@ -149,7 +153,8 @@ export default function StringSizingPage() {
                   <input
                     type="number" className="ss-num-input"
                     min={-50} max={50} step={1}
-                    value={draftAmbMin !== undefined ? draftAmbMin : ambMin}
+                    value={draftAmbMin !== undefined ? draftAmbMin : (ambMin || '')}
+                    placeholder="0"
                     onChange={setDraft(setDraftAmbMin, setAmbMin, -50, 50)}
                     onBlur={() => setDraftAmbMin(undefined)}
                   />
@@ -162,7 +167,8 @@ export default function StringSizingPage() {
                   <input
                     type="number" className="ss-num-input"
                     min={-50} max={70} step={1}
-                    value={draftAmbMax !== undefined ? draftAmbMax : ambMax}
+                    value={draftAmbMax !== undefined ? draftAmbMax : (ambMax || '')}
+                    placeholder="0"
                     onChange={setDraft(setDraftAmbMax, setAmbMax, -50, 70)}
                     onBlur={() => setDraftAmbMax(undefined)}
                   />
@@ -170,6 +176,41 @@ export default function StringSizingPage() {
                 </div>
               </div>
             </>
+          ) : tempMethod === 'stc' ? (
+            <div className="ss-stc-info">
+              <div className="ss-stc-card">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" />
+                  <line x1="21" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+                <span>Standard Test Conditions (STC)</span>
+              </div>
+              <div className="ss-stc-details">
+                <div className="ss-stc-detail-item">
+                  <span className="ss-dim">Cell Temperature</span>
+                  <span className="ss-stc-val">25 °C</span>
+                </div>
+                <div className="ss-stc-detail-item">
+                  <span className="ss-dim">Irradiance</span>
+                  <span className="ss-stc-val">1000 W/m²</span>
+                </div>
+                <div className="ss-stc-detail-item">
+                  <span className="ss-dim">Module values used</span>
+                  <span className="ss-stc-val">STC rated (Vmp, Voc as per datasheet)</span>
+                </div>
+              </div>
+              <p className="ss-stc-note">
+                Temperature compensation is skipped. Ns range is calculated directly from module STC ratings.
+                Use NOCT or Manual for real-world temperature-adjusted sizing.
+              </p>
+            </div>
           ) : (
             <>
               <div className="ss-input-row">
@@ -178,7 +219,8 @@ export default function StringSizingPage() {
                   <input
                     type="number" className="ss-num-input"
                     min={0} max={100} step={1}
-                    value={draftManualHot !== undefined ? draftManualHot : manualHot}
+                    value={draftManualHot !== undefined ? draftManualHot : (manualHot || '')}
+                    placeholder="0"
                     onChange={setDraft(setDraftManualHot, setManualHot, 0, 100)}
                     onBlur={() => setDraftManualHot(undefined)}
                   />
@@ -191,7 +233,8 @@ export default function StringSizingPage() {
                   <input
                     type="number" className="ss-num-input"
                     min={-50} max={50} step={1}
-                    value={draftManualCold !== undefined ? draftManualCold : manualCold}
+                    value={draftManualCold !== undefined ? draftManualCold : (manualCold || '')}
+                    placeholder="0"
                     onChange={setDraft(setDraftManualCold, setManualCold, -50, 50)}
                     onBlur={() => setDraftManualCold(undefined)}
                   />

@@ -1,0 +1,240 @@
+/* ─── PDC Verify Page ─── */
+
+.pdc-page {
+  width: 100%;
+  padding: 0;
+  position: relative;
+}
+
+/* ===== Header ===== */
+.pdc-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 20px 32px 0; margin-bottom: 8px;
+}
+.pdc-header-left { display: flex; gap: 14px; align-items: flex-start; flex: 1; }
+.pdc-header-icon {
+  width: 44px; height: 44px; border-radius: var(--border-radius-sm);
+  background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.pdc-header-icon svg { width: 22px; height: 22px; color: #fff; }
+.pdc-title {
+  font-size: 22px; font-weight: 700; margin: 0 0 2px;
+  background: linear-gradient(135deg, var(--accent-solar) 0%, #06b6d4 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.pdc-subtitle { margin: 0; font-size: 13px; opacity: 0.7; }
+.pdc-header-badge {
+  padding: 4px 12px; border-radius: 20px; background: var(--bg-surface);
+  border: 1px solid var(--border-color); font-size: 12px; opacity: 0.7;
+  white-space: nowrap;
+}
+
+/* ===== Main Layout: side-by-side ===== */
+.pdc-main-layout {
+  display: flex; gap: 20px; padding: 12px 32px 32px; align-items: flex-start;
+}
+
+/* ===== LEFT: Input Panel (PFC-style) ===== */
+.pdc-input-panel {
+  width: 380px; min-width: 340px; flex-shrink: 0;
+  background: var(--bg-surface); border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color); padding: 20px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.pdc-panel-title {
+  margin: 0 0 12px; font-size: 14px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8;
+}
+
+/* Input row (label + input on same line like PFC) */
+.pdc-input-row {
+  display: flex; align-items: center; gap: 10px; padding: 6px 0;
+  min-height: 36px;
+}
+.pdc-param-label {
+  width: 110px; font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.3px; opacity: 0.75;
+  flex-shrink: 0;
+}
+.pdc-input-group {
+  display: flex; align-items: center; gap: 6px; flex: 1;
+}
+.pdc-input-group-full {
+  flex: 1;
+}
+.pdc-input-row-info { min-height: 30px; }
+.pdc-info-tag {
+  font-size: 12px; font-family: 'JetBrains Mono', monospace; opacity: 0.8;
+}
+.pdc-info-tag strong { color: var(--accent-solar); }
+
+.pdc-select {
+  width: 100%; padding: 6px 8px; border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border-color); background: var(--bg-base);
+  color: var(--text-primary); font-size: 12px;
+}
+.pdc-select:focus {
+  outline: none; border-color: var(--accent-solar);
+  box-shadow: 0 0 0 2px rgba(249,115,22,0.15);
+}
+.pdc-num-input {
+  width: 80px; padding: 6px 8px; border-radius: 4px;
+  border: 1px solid var(--border-color); background: var(--bg-base);
+  color: var(--text-primary); font-size: 13px; text-align: center;
+}
+.pdc-num-input:focus {
+  outline: none; border-color: var(--accent-solar);
+  box-shadow: 0 0 0 2px rgba(249,115,22,0.15);
+}
+.pdc-num-input-sm { font-size: 12px; padding: 4px 6px; }
+.pdc-mppt-field .pdc-num-input-sm,
+.pdc-mppt-field-wide .pdc-num-input-sm { width: 100%; box-sizing: border-box; }
+.pdc-unit-label { font-size: 11px; opacity: 0.6; white-space: nowrap; }
+.pdc-formula-hint { font-size: 11px; opacity: 0.5; font-family: 'JetBrains Mono', monospace; }
+
+/* MPPT Section Title */
+.pdc-mppt-section-title {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color);
+}
+.pdc-mppt-section-title span {
+  font-size: 13px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.4px; opacity: 0.8;
+}
+.pdc-btn-sm {
+  padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border-color);
+  background: transparent; color: var(--text-primary); transition: all 0.15s;
+}
+.pdc-btn-sm:hover { filter: brightness(1.3); }
+.pdc-btn-add { color: var(--accent-solar); border-color: var(--accent-solar); }
+.pdc-btn-add:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* MPPT Card List */
+.pdc-mppt-list {
+  display: flex; flex-direction: column; gap: 6px; max-height: 340px;
+  overflow-y: auto; margin-top: 8px;
+}
+.pdc-mppt-empty {
+  padding: 20px; text-align: center; font-size: 13px; opacity: 0.6;
+}
+.pdc-mppt-card {
+  background: var(--bg-base); border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border-color); padding: 10px 12px;
+}
+.pdc-mppt-card-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 6px;
+}
+.pdc-mppt-label { font-size: 12px; font-weight: 600; color: var(--accent-solar); }
+.pdc-btn-remove {
+  padding: 2px 6px; border: none; background: transparent;
+  color: var(--accent-danger); cursor: pointer; font-size: 12px;
+  opacity: 0.5; transition: opacity 0.2s;
+}
+.pdc-btn-remove:hover { opacity: 1; }
+
+.pdc-mppt-card-inputs {
+  display: flex; gap: 8px; align-items: flex-end;
+}
+.pdc-mppt-field {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.pdc-mppt-field-wide { flex: 1.5; min-width: 0; }
+.pdc-mppt-field-label {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.3px; opacity: 0.6;
+}
+.pdc-field-input-row {
+  display: flex; align-items: center; gap: 4px;
+}
+.pdc-field-input-row .pdc-num-input-sm { flex: 1; min-width: 0; }
+
+/* ===== RIGHT: Result Panel (PFC-style) ===== */
+.pdc-result-panel {
+  flex: 1; min-width: 0;
+  background: var(--bg-surface); border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color); padding: 20px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+/* Empty state */
+.pdc-empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 12px; padding: 60px 20px;
+}
+.pdc-empty-state p { margin: 0; font-size: 14px; opacity: 0.5; }
+
+/* KPI Grid */
+.pdc-kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+}
+.pdc-kpi-card {
+  background: var(--bg-base); border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border-color); padding: 14px 16px;
+}
+.pdc-kpi-label {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.4px; opacity: 0.6; margin-bottom: 4px;
+}
+.pdc-kpi-value {
+  font-size: 22px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+}
+.pdc-kpi-unit { font-size: 14px; font-weight: 400; opacity: 0.6; }
+.pdc-kpi-sub {
+  font-size: 11px; opacity: 0.5; margin-top: 2px;
+}
+.pdc-kpi-primary .pdc-kpi-value { color: var(--accent-solar); }
+
+/* Diff colors */
+.pdc-diff-good { color: #2ecc71; }
+.pdc-diff-warn { color: #f1c40f; }
+.pdc-diff-bad { color: var(--accent-danger); }
+
+/* Per-MPPT Results Table */
+.pdc-results-table-section { }
+.pdc-results-title {
+  margin: 0 0 10px; font-size: 14px; font-weight: 600;
+}
+.pdc-table-wrap { overflow-x: auto; }
+.pdc-table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+}
+.pdc-table th {
+  padding: 8px 12px; text-align: left; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.3px; opacity: 0.7;
+  background: rgba(0,0,0,0.15); border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+.pdc-table td {
+  padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.04);
+  vertical-align: middle;
+}
+.pdc-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+.pdc-td-mppt { font-weight: 600; font-size: 12px; }
+.pdc-td-num { font-family: 'JetBrains Mono', monospace; font-size: 13px; text-align: center; }
+
+/* Formula Note */
+.pdc-formula-note {
+  font-size: 11px; opacity: 0.5; font-family: 'JetBrains Mono', monospace;
+  padding-top: 12px; border-top: 1px solid var(--border-color);
+  line-height: 1.6;
+}
+
+/* Result Actions */
+.pdc-result-actions {
+  display: flex; gap: 8px;
+}
+.pdc-btn {
+  padding: 8px 16px; border-radius: var(--border-radius-md);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border-color); background: var(--bg-surface);
+  color: var(--text-primary); transition: all 0.2s;
+}
+.pdc-btn:hover { filter: brightness(1.3); }
+.pdc-btn-primary { background: var(--accent-solar); border-color: var(--accent-solar); color: #000; }
+.pdc-btn-secondary { }
+.pdc-btn-danger { color: var(--accent-danger); border-color: var(--accent-danger); }

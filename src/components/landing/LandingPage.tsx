@@ -53,6 +53,26 @@ const TOOLS: ToolCard[] = [
     color: '#14b8a6',
     gradient: 'linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%)',
   },
+  {
+    id: 'ded-review',
+    icon: '📋',
+    title: 'DED QC Review',
+    subtitle: 'Xurya — FORM_ENG_DED QC Checklist V.3.5',
+    description: 'Automated review DED drawing terhadap RFP Xurya v3.3. 403 item checklist, 35 kategori. Analisis teks dari PDF drawing untuk PASS/FAIL/NEED CHECK.',
+    features: ['403 checklist items', 'RFP v3.3 reference', 'Smart text-based review', 'Category filtering', 'JSON export'],
+    color: '#2ecc71',
+    gradient: 'linear-gradient(135deg, #2ecc71 0%, #3498db 100%)',
+  },
+  {
+    id: 'pdc-verify',
+    icon: '🔌',
+    title: 'PDC Verification',
+    subtitle: 'Verifikasi Performa DC String',
+    description: 'Verifikasi PDC (DC Power) di lapangan berdasarkan formula PDC Base. Hitung Adjusted PDC dari iradians & suhu, bandingkan dengan PDC terukur untuk validasi performa string saat commissioning.',
+    features: ['Module STC reference', 'Formula Tc = a+bG+cG²+Ta', 'Adjusted PDC calculation', '% diff analysis', 'Per-MPPT & total summary'],
+    color: '#06b6d4',
+    gradient: 'linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%)',
+  },
 ]
 
 /* ──────────────────── Particle / star bg effect ──────────────────── */

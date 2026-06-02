@@ -62,9 +62,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const safetyChecks = runSafetyChecks(
       calc, config.inverter, config.string, config.site, calc.cableVdropPct
     )
-    const maxNp = Math.max(...config.string.mpptStrings, 1)
+    const actualMaxStrings = Math.max(...config.string.mpptStrings, 1)
     const iv = getIVCurveData(
-      config.module, config.string.mpptNs, maxNp,
+      config.module, config.string.mpptNs, actualMaxStrings,
       config.site.irradiance, calc.cellTempMax
     )
     setResult(calc)

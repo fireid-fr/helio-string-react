@@ -45,7 +45,7 @@ export default function CableAndLayoutPanel() {
               <label>Cable Size (mm²)</label>
               <div className="input-wrapper">
                 <input
-                  type="number" value={config.cable.size}
+                  type="number" value={config.cable.size || ''} placeholder="0"
                   onChange={e => updateCable({ size: parseFloat(e.target.value) || 4 })}
                   min={1.5} max={300}
                 />
@@ -56,7 +56,7 @@ export default function CableAndLayoutPanel() {
               <label>Cable Length (m, one-way)</label>
               <div className="input-wrapper">
                 <input
-                  type="number" value={config.cable.length}
+                  type="number" value={config.cable.length || ''} placeholder="0"
                   onChange={e => updateCable({ length: parseFloat(e.target.value) || 10 })}
                   min={1} max={500}
                 />
@@ -86,7 +86,7 @@ export default function CableAndLayoutPanel() {
             <div className="form-group">
               <label>Rows per String</label>
               <input
-                type="number" value={config.layout.rows}
+                type="number" value={config.layout.rows || ''} placeholder="0"
                 onChange={e => updateLayout({ rows: Math.min(parseInt(e.target.value) || 1, Math.max(...config.string.mpptNs)) })}
                 min={1} max={Math.max(...config.string.mpptNs)}
               />
@@ -94,7 +94,7 @@ export default function CableAndLayoutPanel() {
             <div className="form-group">
               <label>Columns per String</label>
               <input
-                type="number" value={config.layout.columns}
+                type="number" value={config.layout.columns || ''} placeholder="0"
                 onChange={e => updateLayout({ columns: Math.max(1, parseInt(e.target.value) || 1) })}
                 min={1} max={12}
               />
@@ -102,7 +102,7 @@ export default function CableAndLayoutPanel() {
             <div className="form-group">
               <label>Tilt Angle (°)</label>
               <div className="input-wrapper">
-                <input type="number" value={config.layout.tilt} onChange={e => updateLayout({ tilt: parseFloat(e.target.value) || 0 })} min={0} max={90} />
+                <input type="number" value={config.layout.tilt || ''} placeholder="0" onChange={e => updateLayout({ tilt: parseFloat(e.target.value) || 0 })} min={0} max={90} />
                 <span className="unit">°</span>
               </div>
             </div>
@@ -151,14 +151,14 @@ export default function CableAndLayoutPanel() {
             <div className="form-group">
               <label>Module Gap (mm)</label>
               <div className="input-wrapper">
-                <input type="number" value={config.layout.modGap} onChange={e => updateLayout({ modGap: parseFloat(e.target.value) || 20 })} min={0} />
+                <input type="number" value={config.layout.modGap || ''} placeholder="0" onChange={e => updateLayout({ modGap: parseFloat(e.target.value) || 20 })} min={0} />
                 <span className="unit">mm</span>
               </div>
             </div>
             <div className="form-group">
               <label>Row Spacing (mm)</label>
               <div className="input-wrapper">
-                <input type="number" value={config.layout.rowGap} onChange={e => updateLayout({ rowGap: parseFloat(e.target.value) || 20 })} min={0} />
+                <input type="number" value={config.layout.rowGap || ''} placeholder="0" onChange={e => updateLayout({ rowGap: parseFloat(e.target.value) || 20 })} min={0} />
                 <span className="unit">mm</span>
               </div>
             </div>
@@ -166,7 +166,7 @@ export default function CableAndLayoutPanel() {
           <div className="form-group margin-top">
             <label>String Gap (mm)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.layout.stringGap} onChange={e => updateLayout({ stringGap: parseFloat(e.target.value) || 30 })} min={0} />
+              <input type="number" value={config.layout.stringGap || ''} placeholder="0" onChange={e => updateLayout({ stringGap: parseFloat(e.target.value) || 30 })} min={0} />
               <span className="unit">mm</span>
             </div>
           </div>

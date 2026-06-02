@@ -26,7 +26,7 @@ export default function SiteConditionsPanel() {
             <label>Min Ambient Temp (°C)</label>
             <div className="input-wrapper">
               <input
-                type="number" value={site.tempMin}
+                type="number" value={site.tempMin || ''} placeholder="0"
                 onChange={e => updateSite({ tempMin: parseFloat(e.target.value) || 0 })}
               />
               <span className="unit">°C</span>
@@ -39,7 +39,7 @@ export default function SiteConditionsPanel() {
             <label>Max Ambient Temp (°C)</label>
             <div className="input-wrapper">
               <input
-                type="number" value={site.tempMax}
+                type="number" value={site.tempMax || ''} placeholder="0"
                 onChange={e => updateSite({ tempMax: parseFloat(e.target.value) || 0 })}
               />
               <span className="unit">°C</span>
@@ -49,7 +49,7 @@ export default function SiteConditionsPanel() {
             <label>Irradiance (W/m²)</label>
             <div className="input-wrapper">
               <input
-                type="number" value={site.irradiance}
+                type="number" value={site.irradiance || ''} placeholder="0"
                 onChange={e => updateSite({ irradiance: parseFloat(e.target.value) || 0 })}
                 min={0} max={1500}
               />
@@ -75,7 +75,7 @@ export default function SiteConditionsPanel() {
             <label>Manual Cell Operating Temp (°C)</label>
             <div className="input-wrapper">
               <input
-                type="number" value={site.manualCellTemp}
+                type="number" value={site.manualCellTemp || ''} placeholder="0"
                 onChange={e => updateSite({ manualCellTemp: parseFloat(e.target.value) || 25 })}
               />
               <span className="unit">°C</span>

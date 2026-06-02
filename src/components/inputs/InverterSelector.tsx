@@ -28,7 +28,7 @@ export default function InverterSelector() {
           <div className="form-group">
             <label>Max DC Voltage (V)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.inverter.maxVdc}
+              <input type="number" value={config.inverter.maxVdc || ''} placeholder="0"
                 onChange={e => updateInverter({ ...config.inverter, maxVdc: parseFloat(e.target.value) || 0 })} />
               <span className="unit">V</span>
             </div>
@@ -36,7 +36,7 @@ export default function InverterSelector() {
           <div className="form-group">
             <label>Min MPPT V (V)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.inverter.minVmppt}
+              <input type="number" value={config.inverter.minVmppt || ''} placeholder="0"
                 onChange={e => updateInverter({ ...config.inverter, minVmppt: parseFloat(e.target.value) || 0 })} />
               <span className="unit">V</span>
             </div>
@@ -44,7 +44,7 @@ export default function InverterSelector() {
           <div className="form-group">
             <label>Max MPPT V (V)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.inverter.maxVmppt}
+              <input type="number" value={config.inverter.maxVmppt || ''} placeholder="0"
                 onChange={e => updateInverter({ ...config.inverter, maxVmppt: parseFloat(e.target.value) || 0 })} />
               <span className="unit">V</span>
             </div>
@@ -52,7 +52,7 @@ export default function InverterSelector() {
           <div className="form-group">
             <label>Max Input I /MPPT (A)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.inverter.maxI}
+              <input type="number" value={config.inverter.maxI || ''} placeholder="0"
                 onChange={e => updateInverter({ ...config.inverter, maxI: parseFloat(e.target.value) || 0 })} step="0.1" />
               <span className="unit">A</span>
             </div>
@@ -60,7 +60,7 @@ export default function InverterSelector() {
           <div className="form-group">
             <label>Max SC I /MPPT (A)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.inverter.maxIsc}
+              <input type="number" value={config.inverter.maxIsc || ''} placeholder="0"
                 onChange={e => updateInverter({ ...config.inverter, maxIsc: parseFloat(e.target.value) || 0 })} step="0.1" />
               <span className="unit">A</span>
             </div>
@@ -68,7 +68,7 @@ export default function InverterSelector() {
           <div className="form-group">
             <label>Max I /Input (A)</label>
             <div className="input-wrapper">
-              <input type="number" value={config.inverter.maxInputA}
+              <input type="number" value={config.inverter.maxInputA || ''} placeholder="0"
                 onChange={e => updateInverter({ ...config.inverter, maxInputA: parseFloat(e.target.value) || 0 })} step="0.1" />
               <span className="unit">A</span>
             </div>
@@ -76,7 +76,7 @@ export default function InverterSelector() {
           <div className="form-group">
             <label>MPPT Trackers</label>
             <div className="input-wrapper">
-              <input type="number" value={config.inverter.mppts}
+              <input type="number" value={config.inverter.mppts || ''} placeholder="0"
                 onChange={e => updateInverter({ ...config.inverter, mppts: parseInt(e.target.value) || 1 })} min={1} />
               <span className="unit">MPPT</span>
             </div>
@@ -84,7 +84,7 @@ export default function InverterSelector() {
           <div className="form-group">
             <label>Inputs /MPPT</label>
             <div className="input-wrapper">
-              <input type="number" value={config.inverter.inputsPerMppt}
+              <input type="number" value={config.inverter.inputsPerMppt || ''} placeholder="0"
                 onChange={e => updateInverter({ ...config.inverter, inputsPerMppt: parseInt(e.target.value) || 1 })} min={1} />
               <span className="unit">in</span>
             </div>
@@ -92,7 +92,7 @@ export default function InverterSelector() {
           <div className="form-group col-span-2">
             <label>AC Power Rating</label>
             <div className="input-wrapper">
-              <input type="number" value={config.inverter.acPwr}
+              <input type="number" value={config.inverter.acPwr || ''} placeholder="0"
                 onChange={e => updateInverter({ ...config.inverter, acPwr: parseFloat(e.target.value) || 0 })} step="0.01" />
               <span className="unit">kW</span>
             </div>

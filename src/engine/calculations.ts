@@ -73,8 +73,8 @@ export function calculateAll(
   const activeMppts = str.mpptNs.length
   const totalStrings = str.mpptStrings.reduce((a, b) => a + b, 0)
   const maxNp = Math.max(...str.mpptStrings, 1)
-  const maxNs = Math.max(...str.mpptNs, 1)
-  const minNs = Math.min(...str.mpptNs, 18)
+  const maxNs = str.mpptNs.length > 0 ? Math.max(...str.mpptNs) : 1
+  const minNs = str.mpptNs.length > 0 ? Math.min(...str.mpptNs) : 18
 
   // --- Aggregated representative values ---
   // Worst-case (max) Voc for safety

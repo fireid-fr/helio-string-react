@@ -12,10 +12,10 @@ const TARGET_PF_KEYS = [0.80, 0.85, 0.90, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.
 /* ==================== Default Input ==================== */
 
 const DEFAULT_INPUT: PFCInput = {
-  powerKw: 200,
-  currentPF: 0.75,
-  targetPF: 0.95,
-  voltage: 380,
+  powerKw: 0,
+  currentPF: 0,
+  targetPF: 0,
+  voltage: 0,
   phases: 3,
 }
 
@@ -90,7 +90,8 @@ export default function PFCPage() {
                 type="number"
                 className="pfc-num-input"
                 min={0.1} max={100000} step={1}
-                value={draftPower !== undefined ? draftPower : input.powerKw}
+                value={draftPower !== undefined ? draftPower : (input.powerKw || '')}
+                placeholder="0"
                 onChange={e => {
                   const raw = e.target.value
                   setDraftPower(raw)
@@ -113,7 +114,8 @@ export default function PFCPage() {
                 type="number"
                 className="pfc-num-input"
                 min={0.40} max={0.99} step={0.01}
-                value={draftPF1 !== undefined ? draftPF1 : input.currentPF}
+                value={draftPF1 !== undefined ? draftPF1 : (input.currentPF || '')}
+                placeholder="0"
                 onChange={e => {
                   const raw = e.target.value
                   setDraftPF1(raw)
@@ -140,7 +142,8 @@ export default function PFCPage() {
                 type="number"
                 className="pfc-num-input"
                 min={0.80} max={1.00} step={0.01}
-                value={draftPF2 !== undefined ? draftPF2 : input.targetPF}
+                value={draftPF2 !== undefined ? draftPF2 : (input.targetPF || '')}
+                placeholder="0"
                 onChange={e => {
                   const raw = e.target.value
                   setDraftPF2(raw)
@@ -167,7 +170,8 @@ export default function PFCPage() {
                 type="number"
                 className="pfc-num-input"
                 min={100} max={50000} step={10}
-                value={draftVoltage !== undefined ? draftVoltage : (input.voltage || 380)}
+                value={draftVoltage !== undefined ? draftVoltage : (input.voltage || '')}
+                placeholder="0"
                 onChange={e => {
                   const raw = e.target.value
                   setDraftVoltage(raw)

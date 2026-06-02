@@ -11,6 +11,11 @@ export const modulePresets: Record<string, ModuleSpec> = {
     pmp: 580, voc: 47.7, vmp: 39.9, isc: 15.35, imp: 14.54, noct: 43,
     tcVoc: -0.24, tcPmp: -0.30, tcIsc: 0.04, height: 2384, width: 1134, weight: 30.0
   },
+  'trina-620': {
+    id: 'trina-620', manufacturer: 'Trina', name: 'Vertex N 620W',
+    pmp: 620, voc: 47.9, vmp: 40.1, isc: 16.36, imp: 15.46, noct: 43,
+    tcVoc: -0.24, tcPmp: -0.30, tcIsc: 0.04, height: 2384, width: 1134, weight: 30.5
+  },
   'trina-700': {
     id: 'trina-700', manufacturer: 'Trina', name: 'Vertex N 700W',
     pmp: 700, voc: 47.9, vmp: 40.2, isc: 18.43, imp: 17.41, noct: 43,

@@ -1,0 +1,2879 @@
+{
+  "projectName": "PLTS On Grid 262.2 kWp — Cleo Bojonegoro (Asbuilt Drawing)",
+  "location": "Bojonegoro, Jawa Timur",
+  "capacityKw": "262.2",
+  "generated": "02 June 2026",
+  "categories": [
+    {
+      "id": 1,
+      "name": "System Layout Overview",
+      "items": [
+        {
+          "id": "1.1",
+          "text": "Menggambarkan keseluruhan sistem",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.2"
+        },
+        {
+          "id": "1.2",
+          "text": "Gambar di overlay pada google maps",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.2"
+        },
+        {
+          "id": "1.3",
+          "text": "Informasi jenis modul, jumlah, kWp DC, kVA inverter",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3"
+        },
+        {
+          "id": "1.4",
+          "text": "Terdapat lokasi modul",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "1.5",
+          "text": "Keterangan azimuth dan tilt",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "1.6",
+          "text": "Terdapat lokasi weather sensor",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.k"
+        },
+        {
+          "id": "1.7",
+          "text": "Weather sensor di titik tertinggi & terhindar shading",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.k"
+        },
+        {
+          "id": "1.8",
+          "text": "Prioritas orientasi dgn modul terbanyak",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.k"
+        },
+        {
+          "id": "1.9",
+          "text": "Jumlah dan tipe SolarLog",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "1.10",
+          "text": "Terdapat lokasi BOS",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6.g"
+        },
+        {
+          "id": "1.11",
+          "text": "Terdapat lokasi interkoneksi",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3"
+        },
+        {
+          "id": "1.12",
+          "text": "Penggambaran jalur kabel PV",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6.f"
+        },
+        {
+          "id": "1.13",
+          "text": "Penggambaran jalur kabel AC",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6.f"
+        },
+        {
+          "id": "1.14",
+          "text": "Penggambaran jalur air",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "1.15",
+          "text": "Lokasi tangga akses",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "1.16",
+          "text": "Penggambaran jalur walkway",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "1.17",
+          "text": "Lokasi penangkal petir",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.5"
+        },
+        {
+          "id": "1.18",
+          "text": "Informasi jalur kabel (tray existing dll)",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "1.19",
+          "text": "Legend deskripsi jelas",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.2"
+        },
+        {
+          "id": "1.20",
+          "text": "Layout jelas & hanya info relevan",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.2"
+        },
+        {
+          "id": "1.21",
+          "text": "Dimensi kontras dengan background",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.2"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "PV Module Layout",
+      "items": [
+        {
+          "id": "2.1",
+          "text": "Layout modul tergambar jelas",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "2.2",
+          "text": "Tata letak komponen sesuai kesepakatan",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "2.3",
+          "text": "Array diberi nomor (A1-...)",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "2.4",
+          "text": "Azimuth & tilt jelas & sesuai",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "2.5",
+          "text": "Objek shading digambar + tinggi",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "2.6",
+          "text": "Shading area digambar setinggi objek",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "2.7",
+          "text": "Lokasi weather sensor",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.k"
+        },
+        {
+          "id": "2.8",
+          "text": "Weather sensor di titik tertinggi",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.k"
+        },
+        {
+          "id": "2.9",
+          "text": "Jalur kabel tray area modul",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.f"
+        },
+        {
+          "id": "2.10",
+          "text": "Jalur tray modul ke BOS",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.f"
+        },
+        {
+          "id": "2.11",
+          "text": "Detail ukuran tiap tray",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "2.12",
+          "text": "Legend jelas & mudah dibaca",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.2"
+        },
+        {
+          "id": "2.13",
+          "text": "Penunjuk arah utara",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.2"
+        },
+        {
+          "id": "2.14",
+          "text": "Informasi modul, jumlah, kWp DC, kVA inverter",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3"
+        },
+        {
+          "id": "2.15",
+          "text": "Posisi tangga akses jelas",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "2.16",
+          "text": "Jarak aman PV Array",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "2.17",
+          "text": "Modul di posisi paling sedikit shading",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "2.18",
+          "text": "Jarak 1.2m tiap 46m antar array",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "2.19",
+          "text": "Jarak antar array min 0.5m, skylight min 0.5m, pinggir atap min 1m",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "2.20",
+          "text": "Posisi gordin atap",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "2.21",
+          "text": "Fill ratio <40%",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "2.22",
+          "text": "Area aman terhadap potensi kecelakaan",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "2.23",
+          "text": "Cable tray di posisi aman & mudah maintenance",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "2.24",
+          "text": "Transisi tray atap ke BOS dekat akses",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Balance of System Layout",
+      "items": [
+        {
+          "id": "3.1",
+          "text": "Tata letak komponen sesuai kesepakatan",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6.g"
+        },
+        {
+          "id": "3.2",
+          "text": "Tampak atas dan tampak depan layout BOS",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.g"
+        },
+        {
+          "id": "3.3",
+          "text": "Posisi APAR",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.1.a"
+        },
+        {
+          "id": "3.4",
+          "text": "Posisi ACDB",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "3.5",
+          "text": "Posisi inverter",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.4"
+        },
+        {
+          "id": "3.6",
+          "text": "DC combiner",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "3.7",
+          "text": "Posisi SolarLog",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "3.8",
+          "text": "Posisi Modem",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "3.9",
+          "text": "Objek eksisting",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "3.10",
+          "text": "Inverter numbering I1-I2-I3",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.2"
+        },
+        {
+          "id": "3.11",
+          "text": "Penomoran kontinyu",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.2"
+        },
+        {
+          "id": "3.12",
+          "text": "ACDB dan panel numbering",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "3.13",
+          "text": "Detail mounting inverter",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.4"
+        },
+        {
+          "id": "3.14",
+          "text": "Material & finishing mounting",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "3.15",
+          "text": "Detail support rak inverter",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.4"
+        },
+        {
+          "id": "3.16",
+          "text": "Jalur tray DC di BOS",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "3.17",
+          "text": "Jalur tray AC di BOS",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "3.18",
+          "text": "Jalur kabel BOS ke interkoneksi",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "3.19",
+          "text": "Bending radius kabel",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "3.20",
+          "text": "Ukuran tray tiap bagian",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.6"
+        },
+        {
+          "id": "3.21",
+          "text": "Conduit non metal",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.6"
+        },
+        {
+          "id": "3.22",
+          "text": "Legend jelas",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.2"
+        },
+        {
+          "id": "3.23",
+          "text": "Penunjuk arah utara",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.2"
+        },
+        {
+          "id": "3.24",
+          "text": "Kanopi ACDB outdoor",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "3.25",
+          "text": "Pagar BOS outdoor",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.13"
+        },
+        {
+          "id": "3.26",
+          "text": "Pelindung inverter dari sinar matahari 9-3",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.h"
+        },
+        {
+          "id": "3.27",
+          "text": "Talang air",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6.h"
+        },
+        {
+          "id": "3.28",
+          "text": "Clearance inverter sesuai manual",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.4"
+        },
+        {
+          "id": "3.29",
+          "text": "Support rak inverter kokoh",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.4"
+        },
+        {
+          "id": "3.30",
+          "text": "Akses rak >1 tingkat",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.6.h"
+        },
+        {
+          "id": "3.31",
+          "text": "Area BOS aman dari bahaya",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.h"
+        },
+        {
+          "id": "3.32",
+          "text": "Fill ratio <40%",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.e"
+        },
+        {
+          "id": "3.33",
+          "text": "Jarak tray ke inverter max 100cm",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "3.34",
+          "text": "Pagar BRC min 150cm",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.13"
+        },
+        {
+          "id": "3.35",
+          "text": "Pintu pagar min 100cm",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.13"
+        },
+        {
+          "id": "3.36",
+          "text": "Tiang pagar min 1.5 inci",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.13"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Single Line Diagram",
+      "items": [
+        {
+          "id": "4.1",
+          "text": "Koneksi elektrikal sesuai",
+          "status": "check",
+          "comment": "Drawing exists (21.Electrical Panel Component Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.2",
+          "text": "Catatan perhitungan kabel",
+          "status": "check",
+          "comment": "Drawing exists (21.Electrical Panel Component Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.3",
+          "text": "Grounding inverter ke bodi",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "4.4",
+          "text": "Data cukup telusur s/d string & MPPT",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.f"
+        },
+        {
+          "id": "4.5",
+          "text": "String numbering Ixx-Syy",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.f"
+        },
+        {
+          "id": "4.6",
+          "text": "Penomoran string diulang per inverter",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.f"
+        },
+        {
+          "id": "4.7",
+          "text": "Semua MPPT terpakai",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "4.8",
+          "text": "Seleksi MPPT sesuai rekomendasi",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "4.9",
+          "text": "DC disconnect, SPD, fuse digambar",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "4.10",
+          "text": "Max 2 string per MPPT",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "4.11",
+          "text": "Max selisih 2 modul dalam 1 inverter",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.12",
+          "text": "Informasi jumlah modul & kapasitas",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3"
+        },
+        {
+          "id": "4.13",
+          "text": "Jumlah modul per string sesuai",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "4.14",
+          "text": "Jumlah string sesuai",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "4.15",
+          "text": "Jenis & rating modul sesuai",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.1"
+        },
+        {
+          "id": "4.16",
+          "text": "Jenis & rating inverter sesuai",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "4.17",
+          "text": "Jenis & rating kabel DC & AC",
+          "status": "check",
+          "comment": "Drawing exists (21.Electrical Panel Component Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.5"
+        },
+        {
+          "id": "4.18",
+          "text": "Proteksi peralatan sesuai standar",
+          "status": "check",
+          "comment": "Drawing exists (21.Electrical Panel Component Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.11"
+        },
+        {
+          "id": "4.19",
+          "text": "Rating arus kabel",
+          "status": "check",
+          "comment": "Drawing exists (21.Electrical Panel Component Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.20",
+          "text": "kA ACB >= LV/MDP eksisting",
+          "status": "check",
+          "comment": "Drawing exists (21.Electrical Panel Component Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.21",
+          "text": "Kurva koordinasi proteksi",
+          "status": "check",
+          "comment": "Drawing exists (21.Electrical Panel Component Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.22",
+          "text": "Jumlah core AC sesuai seal inverter",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.23",
+          "text": "Rasio inverter max 1.25 (<1800) / 1.2 (>=1800)",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.24",
+          "text": "Detil CT consumption meter",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.25",
+          "text": "Mode power meter (consumption/bidirectional)",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.26",
+          "text": "Detil CT production meter",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.27",
+          "text": "CT ratio tercantum",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.28",
+          "text": "CT ratio sesuai eksisting",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.29",
+          "text": "Burden CT dihitung",
+          "status": "check",
+          "comment": "Drawing exists (21.Electrical Panel Component Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.30",
+          "text": "Koneksi power meter ACDB",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.17"
+        },
+        {
+          "id": "4.31",
+          "text": "Input tegangan ada MCB + shorting block",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.32",
+          "text": "MCB pengaman power meter",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.33",
+          "text": "Terminal blok shorting untuk arus",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.34",
+          "text": "Koneksi kontaktor & genset",
+          "status": "check",
+          "comment": "Drawing exists (21.Electrical Panel Component Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.35",
+          "text": "Power supply SolarLog & modem",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "4.36",
+          "text": "UPS SolarLog & modem",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "4.37",
+          "text": "UPS 1000VA minimum",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "4.38",
+          "text": "SPD DC (bila tidak di inverter)",
+          "status": "check",
+          "comment": "Drawing exists (21.Electrical Panel Component Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.12"
+        },
+        {
+          "id": "4.39",
+          "text": "SPD AC type 2 di ACDB",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.12"
+        },
+        {
+          "id": "4.40",
+          "text": "Nama panel interkoneksi jelas",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "4.41",
+          "text": "Zero export feasible (max 2000 kWp)",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "4.42",
+          "text": "Solarlog kompatibel inverter",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "4.43",
+          "text": "Catatan: SPD & fuse integrated",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "4.44",
+          "text": "Catatan: DC disconnect integrated",
+          "status": "pass",
+          "comment": "Present in 21.Electrical Panel Component Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "PV Module Datasheet",
+      "items": [
+        {
+          "id": "5.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.1"
+        },
+        {
+          "id": "5.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.1"
+        },
+        {
+          "id": "5.3",
+          "text": "Posisi junction box & panjang kabel",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.1"
+        },
+        {
+          "id": "5.4",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.1"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Inverter Datasheet",
+      "items": [
+        {
+          "id": "6.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "6.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "6.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.2"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "PV Mounting Datasheet",
+      "items": [
+        {
+          "id": "7.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "7.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "7.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.3"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "DC Cables Datasheet",
+      "items": [
+        {
+          "id": "8.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.5"
+        },
+        {
+          "id": "8.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.5"
+        },
+        {
+          "id": "8.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.5"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "AC Cables Datasheet",
+      "items": [
+        {
+          "id": "9.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.5"
+        },
+        {
+          "id": "9.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.5"
+        },
+        {
+          "id": "9.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.5"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Communication Cables Datasheet",
+      "items": [
+        {
+          "id": "10.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "10.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "10.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.7"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Overcurrent Protection Datasheet",
+      "items": [
+        {
+          "id": "11.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.11"
+        },
+        {
+          "id": "11.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.11"
+        },
+        {
+          "id": "11.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.11"
+        },
+        {
+          "id": "11.4",
+          "text": "MCB non polarized",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.11"
+        },
+        {
+          "id": "11.5",
+          "text": "Breaker adjustable bila >800A",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.11"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "SPD Datasheet",
+      "items": [
+        {
+          "id": "12.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.12"
+        },
+        {
+          "id": "12.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.12"
+        },
+        {
+          "id": "12.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.12"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Lightning Protection Datasheet",
+      "items": [
+        {
+          "id": "13.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §C.5"
+        },
+        {
+          "id": "13.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §C.5"
+        },
+        {
+          "id": "13.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §C.5"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Monitoring System Datasheet",
+      "items": [
+        {
+          "id": "14.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "14.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "14.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.7"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Consumption Meters Datasheet",
+      "items": [
+        {
+          "id": "15.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.15"
+        },
+        {
+          "id": "15.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.15"
+        },
+        {
+          "id": "15.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.15"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Weather Station Datasheet",
+      "items": [
+        {
+          "id": "16.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.11"
+        },
+        {
+          "id": "16.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.11"
+        },
+        {
+          "id": "16.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.11"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Power Meter Digital Datasheet",
+      "items": [
+        {
+          "id": "17.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.17"
+        },
+        {
+          "id": "17.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.17"
+        },
+        {
+          "id": "17.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.17"
+        },
+        {
+          "id": "17.4",
+          "text": "Production meter menampilkan V, A, kW, kWh",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B.17"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Other Equipment Datasheet",
+      "items": [
+        {
+          "id": "18.1",
+          "text": "Datasheet produk yang digunakan",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B"
+        },
+        {
+          "id": "18.2",
+          "text": "Merk & model sesuai RFP & approved",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B"
+        },
+        {
+          "id": "18.3",
+          "text": "Datasheet sesuai design",
+          "status": "fail",
+          "comment": "Datasheet not found in Asbuilt PDF folder",
+          "rfpRef": "RFP §B"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Three Line Diagram",
+      "items": [
+        {
+          "id": "19.1",
+          "text": "Koneksi elektrikal sesuai",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.2",
+          "text": "Catatan perhitungan kabel",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.3",
+          "text": "Grounding inverter ke bodi",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "19.4",
+          "text": "Data telusur inverter ke string/MPPT",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.f"
+        },
+        {
+          "id": "19.5",
+          "text": "String numbering Ixx-Syy",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.f"
+        },
+        {
+          "id": "19.6",
+          "text": "Penomoran diulang per inverter",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.f"
+        },
+        {
+          "id": "19.7",
+          "text": "Semua MPPT terpakai",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "19.8",
+          "text": "Seleksi MPPT sesuai manual",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "19.9",
+          "text": "DC disconnect, SPD, fuse digambar",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "19.10",
+          "text": "Max 2 string per MPPT",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "19.11",
+          "text": "Max selisih 2 modul",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.12",
+          "text": "Informasi modul & kapasitas",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3"
+        },
+        {
+          "id": "19.13",
+          "text": "Jumlah modul per string sesuai",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "19.14",
+          "text": "Jumlah string sesuai",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "19.15",
+          "text": "Jenis & rating modul sesuai",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.1"
+        },
+        {
+          "id": "19.16",
+          "text": "Jenis & rating inverter sesuai",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "19.17",
+          "text": "Jenis & rating kabel DC & AC",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.5"
+        },
+        {
+          "id": "19.18",
+          "text": "Proteksi sesuai standar",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.11"
+        },
+        {
+          "id": "19.19",
+          "text": "Rating arus kabel",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.20",
+          "text": "kA ACB >= LVMDP eksisting",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.21",
+          "text": "Kurva koordinasi proteksi",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.22",
+          "text": "Jumlah core AC sesuai seal inverter",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.23",
+          "text": "Rasio inverter max 1.25 / 1.2",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.24",
+          "text": "Detil CT consumption meter",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.25",
+          "text": "Mode power meter consumption/bidirectional",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.26",
+          "text": "Detil CT production meter",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.27",
+          "text": "CT ratio tercantum",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.28",
+          "text": "CT ratio sesuai eksisting",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.29",
+          "text": "Burden CT",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.30",
+          "text": "Koneksi power meter ACDB",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.17"
+        },
+        {
+          "id": "19.31",
+          "text": "Input tegangan MCB + shorting block",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.32",
+          "text": "MCB power meter",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.33",
+          "text": "Terminal blok shorting",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.34",
+          "text": "Koneksi kontaktor / genset",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.35",
+          "text": "Power supply SolarLog & modem",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "19.36",
+          "text": "UPS SolarLog & modem",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "19.37",
+          "text": "UPS 1000VA minimum",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "19.38",
+          "text": "SPD DC (bila tidak di inverter)",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.12"
+        },
+        {
+          "id": "19.39",
+          "text": "SPD AC type 2",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.12"
+        },
+        {
+          "id": "19.40",
+          "text": "Nama panel interkoneksi",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        },
+        {
+          "id": "19.41",
+          "text": "Zero export feasible",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "19.42",
+          "text": "Kompatibilitas SolarLog-inverter",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "19.43",
+          "text": "Catatan: SPD & fuse integrated",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        },
+        {
+          "id": "19.44",
+          "text": "Catatan: DC disconnect integrated",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.2"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Communication System Wiring Diagram",
+      "items": [
+        {
+          "id": "20.1",
+          "text": "Semua komponen communication system lengkap",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "20.2",
+          "text": "Pembagian power meter tiap phase",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.17"
+        },
+        {
+          "id": "20.3",
+          "text": "Spesifikasi kabel jelas",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "20.4",
+          "text": "Pewarnaan kabel sesuai",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §D.6.c"
+        },
+        {
+          "id": "20.5",
+          "text": "Koneksi antar komponen sesuai",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "20.6",
+          "text": "RS485 daisy chain bukan star",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "20.7",
+          "text": "Kompatibilitas bus",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "20.8",
+          "text": "Resistor 120 ohm ujung RS485",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "20.9",
+          "text": "Informasi cukup telusur port/terminal",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "20.10",
+          "text": "Legend jenis kabel",
+          "status": "pass",
+          "comment": "Present in 19.Three Line Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.6.c"
+        },
+        {
+          "id": "20.11",
+          "text": "Lokasi komponen (BOS, rooftop)",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.7"
+        },
+        {
+          "id": "20.12",
+          "text": "Jumlah & jenis sensor sesuai",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.11"
+        },
+        {
+          "id": "20.13",
+          "text": "Expansion license SolarLog",
+          "status": "check",
+          "comment": "Drawing exists (19.Three Line Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.7"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Electrical Panel Component Layout",
+      "items": [
+        {
+          "id": "21.1",
+          "text": "Clearance antar komponen",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.2",
+          "text": "Cover busbar (akrilik)",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.3",
+          "text": "Komponen panel lengkap & terdeskripsi",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.4",
+          "text": "Deskripsi material panel",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.5",
+          "text": "Coating & finishing",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.6",
+          "text": "IP40 indoor / IP42 canopy / IP65 outdoor",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.7",
+          "text": "Power socket min 4",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.8",
+          "text": "Jarak cukup untuk clamping kabel",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.9",
+          "text": "Bending radius kabel",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.10",
+          "text": "Entry-terminal cukup jarak & ruang",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.11",
+          "text": "Single Line Diagram Interlock ACDB",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.12",
+          "text": "MCB vertikal",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.13",
+          "text": "Ukuran busbar",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.14",
+          "text": "Cable layout outgoing",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.15",
+          "text": "Kisi-kisi (>=500kWp)",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.16",
+          "text": "Exhaust fan (>=1500kWp)",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.17",
+          "text": "Entry point cable gland bottom",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.18",
+          "text": "Proteksi komponen",
+          "status": "check",
+          "comment": "Drawing exists (2.PV Layout_Cable Route_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.19",
+          "text": "Pilot lamp R (merah), S (kuning), T (hijau)",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.4"
+        },
+        {
+          "id": "21.20",
+          "text": "Power meter accuracy",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.17"
+        },
+        {
+          "id": "21.21",
+          "text": "Meter kW, kVar, A, V, PF, Hz",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.17"
+        },
+        {
+          "id": "21.22",
+          "text": "Detail CT (posisi, arah)",
+          "status": "pass",
+          "comment": "Present in 2.PV Layout_Cable Route_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.b"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "FAT Report",
+      "items": [
+        {
+          "id": "22.1",
+          "text": "Laporan hasil FAT Electrical Panel",
+          "status": "fail",
+          "comment": "FAT report not found in Asbuilt folder",
+          "rfpRef": "RFP §D"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "String Configuration",
+      "items": [
+        {
+          "id": "23.1",
+          "text": "Array diberi nomor (A1-...)",
+          "status": "pass",
+          "comment": "Present in 23.String Configuration Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "23.2",
+          "text": "Modul diberi nomor (M1-...)",
+          "status": "pass",
+          "comment": "Present in 23.String Configuration Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "23.3",
+          "text": "Diagram koneksi 1 string jelas",
+          "status": "pass",
+          "comment": "Present in 23.String Configuration Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6.f"
+        },
+        {
+          "id": "23.4",
+          "text": "1 inverter = 1 orientasi",
+          "status": "pass",
+          "comment": "Present in 23.String Configuration Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "23.5",
+          "text": "Terminal +/- berdekatan",
+          "status": "check",
+          "comment": "Drawing exists (23.String Configuration Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §D.6"
+        },
+        {
+          "id": "23.6",
+          "text": "Leap connection / jumper",
+          "status": "pass",
+          "comment": "Present in 23.String Configuration Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.6"
+        },
+        {
+          "id": "23.7",
+          "text": "MC4 connector di pinggir frame",
+          "status": "check",
+          "comment": "Drawing exists (23.String Configuration Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §D.6"
+        },
+        {
+          "id": "23.8",
+          "text": "Warna berbeda per inverter",
+          "status": "pass",
+          "comment": "Present in 23.String Configuration Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "23.9",
+          "text": "MPPT ke string tilt/azimuth sama",
+          "status": "pass",
+          "comment": "Present in 23.String Configuration Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Grounding Connection Diagram",
+      "items": [
+        {
+          "id": "24.1",
+          "text": "Design elektrikal sesuai standar",
+          "status": "check",
+          "comment": "Drawing exists (24.Grounding Connection Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "24.2",
+          "text": "Ukuran & jenis kabel grounding",
+          "status": "pass",
+          "comment": "Present in 24.Grounding Connection Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "24.3",
+          "text": "Ukuran sesuai size PLTS",
+          "status": "check",
+          "comment": "Drawing exists (24.Grounding Connection Diagram_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "24.4",
+          "text": "Grounding komponen lengkap",
+          "status": "pass",
+          "comment": "Present in 24.Grounding Connection Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "24.5",
+          "text": "Grounding atap pakai NYA",
+          "status": "pass",
+          "comment": "Present in 24.Grounding Connection Diagram_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "PV Array Grounding Details",
+      "items": [
+        {
+          "id": "25.1",
+          "text": "Koneksi grounding sesuai PUIL",
+          "status": "pass",
+          "comment": "Present in 25.PV Array Grounding Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "25.2",
+          "text": "Grounding clip tiap mid clamp + lug",
+          "status": "pass",
+          "comment": "Present in 25.PV Array Grounding Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "25.3",
+          "text": "Grounding antar array pakai kabel, bukan tray",
+          "status": "pass",
+          "comment": "Present in 25.PV Array Grounding Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "25.4",
+          "text": "Ukuran grounding lug sesuai rel",
+          "status": "pass",
+          "comment": "Present in 25.PV Array Grounding Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "25.5",
+          "text": "Tiap rail terpasang grounding lug",
+          "status": "pass",
+          "comment": "Present in 25.PV Array Grounding Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "25.6",
+          "text": "Detail clip & lug sesuai",
+          "status": "pass",
+          "comment": "Present in 25.PV Array Grounding Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "25.7",
+          "text": "Detail komponen grounding",
+          "status": "pass",
+          "comment": "Present in 25.PV Array Grounding Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "25.8",
+          "text": "Koneksi grounding antar modul & array",
+          "status": "pass",
+          "comment": "Present in 25.PV Array Grounding Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        },
+        {
+          "id": "25.9",
+          "text": "Grounding antar PV array pakai kabel + lug",
+          "status": "pass",
+          "comment": "Present in 25.PV Array Grounding Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.4"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "PV Array Mounting Details",
+      "items": [
+        {
+          "id": "26.1",
+          "text": "Skema pemasangan PV array",
+          "status": "pass",
+          "comment": "Present in 26.PV Array Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "26.2",
+          "text": "Clamp sesuai dimensi frame modul",
+          "status": "pass",
+          "comment": "Present in 26.PV Array Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "26.3",
+          "text": "Detail ukuran bolt clamp",
+          "status": "pass",
+          "comment": "Present in 26.PV Array Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "26.4",
+          "text": "Waterproofing OK",
+          "status": "check",
+          "comment": "Drawing exists (26.PV Array Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §D.1.c"
+        },
+        {
+          "id": "26.5",
+          "text": "1 set L-Feet lengkap 1 pabrikan",
+          "status": "pass",
+          "comment": "Present in 26.PV Array Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "26.6",
+          "text": "Ukuran end clamp sesuai manual PV",
+          "status": "pass",
+          "comment": "Present in 26.PV Array Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "26.7",
+          "text": "Sudut pemasangan terhadap horizontal",
+          "status": "check",
+          "comment": "Drawing exists (26.PV Array Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "26.8",
+          "text": "Detail 2D/3D tiap komponen",
+          "status": "pass",
+          "comment": "Present in 26.PV Array Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "26.9",
+          "text": "Detail merk, tipe, bahan",
+          "status": "pass",
+          "comment": "Present in 26.PV Array Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "26.10",
+          "text": "PV mounting sesuai rekomendasi modul",
+          "status": "pass",
+          "comment": "Present in 26.PV Array Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "26.11",
+          "text": "Komponen tahan karat",
+          "status": "check",
+          "comment": "Drawing exists (26.PV Array Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.3"
+        },
+        {
+          "id": "26.12",
+          "text": "Jumlah blok & beban ballast",
+          "status": "pass",
+          "comment": "Present in 26.PV Array Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.3"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Walkway, Tray & Plumbing Mounting",
+      "items": [
+        {
+          "id": "27.1",
+          "text": "Skema pemasangan terintegrasi",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "27.2",
+          "text": "Susunan tidak mengganggu jalur kabel",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §D.6.d"
+        },
+        {
+          "id": "27.3",
+          "text": "Gambar susunan PV + walkway + tray + pipa",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "27.4",
+          "text": "Jarak antar objek min 40cm",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "27.5",
+          "text": "Detail mounting tiap posisi",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "27.6",
+          "text": "Jarak walkway/tray/pipa ke ujung atap min 1m",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "27.7",
+          "text": "Kelas pipa PVC AW / HDPE PN-10",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "27.8",
+          "text": "Ukuran pipa air max 1/2 inci",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "27.9",
+          "text": "Manufacturer & tipe walkway",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "27.10",
+          "text": "Titik mounting walkway terpasang",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "27.11",
+          "text": "Support walkway (jarak antar support)",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "27.12",
+          "text": "Walkway anti-slip dan drainase",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "27.13",
+          "text": "Lebar walkway min 40cm",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "27.14",
+          "text": "Ketebalan walkway",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Walkway Layout",
+      "items": [
+        {
+          "id": "28.1",
+          "text": "Layout walkway terpisah",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "28.2",
+          "text": "Efektivitas layout",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "28.3",
+          "text": "Jarak maks 20m antar walkway",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "28.4",
+          "text": "Struktur atap sesuai",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.6"
+        },
+        {
+          "id": "28.5",
+          "text": "Safety line / lifeline",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.14"
+        },
+        {
+          "id": "28.6",
+          "text": "Jarak safety pole max 10m",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.14"
+        },
+        {
+          "id": "28.7",
+          "text": "Posisi walkway jelas",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        },
+        {
+          "id": "28.8",
+          "text": "Keamanan (lifeline + anchor point)",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.14"
+        },
+        {
+          "id": "28.9",
+          "text": "Layout aman struktural & operasional",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.8"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Plumbing for Panel Washing",
+      "items": [
+        {
+          "id": "29.1",
+          "text": "Layout plumbing terpisah",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.2",
+          "text": "Pompa terlindung sinar matahari & hujan",
+          "status": "check",
+          "comment": "Drawing exists (27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.3",
+          "text": "Drawing rumahan pompa",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.4",
+          "text": "Power pompa jalur khusus permanen",
+          "status": "check",
+          "comment": "Drawing exists (27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.5",
+          "text": "SLD power pompa",
+          "status": "check",
+          "comment": "Drawing exists (27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.6",
+          "text": "MCB & proteksi pompa",
+          "status": "check",
+          "comment": "Drawing exists (27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.7",
+          "text": "Titik tapping listrik",
+          "status": "check",
+          "comment": "Drawing exists (27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.8",
+          "text": "Jalur plumbing sesuai",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.9",
+          "text": "Deskripsi tipe pipa, dimensi, outlet",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.10",
+          "text": "Radius water outlet ke modul max 20m",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.11",
+          "text": "Titik sambung pipa eksisting",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.12",
+          "text": "Valve pembuangan",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.13",
+          "text": "Spesifikasi flow meter",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.14",
+          "text": "Lokasi flow meter",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.15",
+          "text": "Lokasi pompa",
+          "status": "check",
+          "comment": "Drawing exists (27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.16",
+          "text": "Tipe pompa centrifugal",
+          "status": "check",
+          "comment": "Drawing exists (27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.17",
+          "text": "Head pompa min 30m",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.18",
+          "text": "Debit pompa min 30L/min",
+          "status": "check",
+          "comment": "Drawing exists (27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.19",
+          "text": "Pressure gauge area atap",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.20",
+          "text": "Pompa sizing tool",
+          "status": "check",
+          "comment": "Drawing exists (27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.9"
+        },
+        {
+          "id": "29.21",
+          "text": "Auto shutoff saat kran tertutup",
+          "status": "pass",
+          "comment": "Present in 27.Walkway, Tray, and Plumbing Mounting Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.9"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Access Ladder Details",
+      "items": [
+        {
+          "id": "30.1",
+          "text": "Material & finishing tahan karat",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.2",
+          "text": "Anak tangga silinder",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.3",
+          "text": "Jarak anak tangga 24-36cm uniform",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.4",
+          "text": "Jarak ke dinding min 18cm",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.5",
+          "text": "Lebar tangga min 41cm",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.6",
+          "text": "Detail drawing + dimensi",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.7",
+          "text": "Bordes tiap >=10m, ukuran 1mx1m",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.8",
+          "text": "Bordes lubang anti genangan",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.9",
+          "text": "Safety terpenuhi",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.10",
+          "text": "Pelindung telungkup diam min 80cm",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.11",
+          "text": "Tangga + telungkup 1m > atap",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.12",
+          "text": "Platform + handle ujung atas 50cm",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.13",
+          "text": "Dimensi platform transisi sesuai",
+          "status": "pass",
+          "comment": "Present in 1.System Overview Layout_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.10"
+        },
+        {
+          "id": "30.14",
+          "text": "Bangunan tergambar jelas",
+          "status": "check",
+          "comment": "Drawing exists (1.System Overview Layout_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.10"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Lightning Protection",
+      "items": [
+        {
+          "id": "31.1",
+          "text": "Coverage area lightning existing & tambahan",
+          "status": "check",
+          "comment": "Lightning mentioned in overview layout — verify against Asbuilt",
+          "rfpRef": "RFP §C.5"
+        },
+        {
+          "id": "31.2",
+          "text": "Lightning protection untuk >200kWp",
+          "status": "check",
+          "comment": "Lightning mentioned in overview layout — verify against Asbuilt",
+          "rfpRef": "RFP §C.5"
+        },
+        {
+          "id": "31.3",
+          "text": "Detail elektroda (merk, tipe, material)",
+          "status": "check",
+          "comment": "Lightning mentioned in overview layout — verify against Asbuilt",
+          "rfpRef": "RFP §C.5"
+        },
+        {
+          "id": "31.4",
+          "text": "Jalur lightning conductor",
+          "status": "check",
+          "comment": "Lightning mentioned in overview layout — verify against Asbuilt",
+          "rfpRef": "RFP §C.5"
+        },
+        {
+          "id": "31.5",
+          "text": "Jarak conductor ke PV > 60cm",
+          "status": "check",
+          "comment": "Lightning mentioned in overview layout — verify against Asbuilt",
+          "rfpRef": "RFP §C.5"
+        },
+        {
+          "id": "31.6",
+          "text": "Jarak lightning rod ke tray > 1m",
+          "status": "check",
+          "comment": "Lightning mentioned in overview layout — verify against Asbuilt",
+          "rfpRef": "RFP §C.5"
+        },
+        {
+          "id": "31.7",
+          "text": "Spesifikasi kabel & grounding rod",
+          "status": "check",
+          "comment": "Lightning mentioned in overview layout — verify against Asbuilt",
+          "rfpRef": "RFP §C.5"
+        },
+        {
+          "id": "31.8",
+          "text": "Layout jelas (titik, jalur, tanam)",
+          "status": "check",
+          "comment": "Lightning mentioned in overview layout — verify against Asbuilt",
+          "rfpRef": "RFP §C.5"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "PVsyst Simulation",
+      "items": [
+        {
+          "id": "32.1",
+          "text": "Kemiringan & azimuth sesuai lapangan",
+          "status": "pass",
+          "comment": "Present in 32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.c"
+        },
+        {
+          "id": "32.2",
+          "text": "GHI dari SolarGis",
+          "status": "check",
+          "comment": "Drawing exists (32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP Appx"
+        },
+        {
+          "id": "32.3",
+          "text": "Diffuse, suhu, wind dari Meteonorm",
+          "status": "pass",
+          "comment": "Present in 32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP Appx"
+        },
+        {
+          "id": "32.4",
+          "text": "Lower temp = 10",
+          "status": "pass",
+          "comment": "Present in 32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP Appx"
+        },
+        {
+          "id": "32.5",
+          "text": "Soiling Loss = 3%",
+          "status": "pass",
+          "comment": "Present in 32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP Appx"
+        },
+        {
+          "id": "32.6",
+          "text": "LID Loss JA Solar = 2%",
+          "status": "pass",
+          "comment": "Present in 32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP Appx"
+        },
+        {
+          "id": "32.7",
+          "text": "Near shading: linear",
+          "status": "pass",
+          "comment": "Present in 32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP Appx"
+        },
+        {
+          "id": "32.8",
+          "text": "Calculation mode: Fast",
+          "status": "check",
+          "comment": "Drawing exists (32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP Appx"
+        },
+        {
+          "id": "32.9",
+          "text": "PR sesuai kontrak",
+          "status": "check",
+          "comment": "Drawing exists (32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.c"
+        },
+        {
+          "id": "32.10",
+          "text": "Komponen vendor sama",
+          "status": "check",
+          "comment": "Drawing exists (32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §C.3.c"
+        },
+        {
+          "id": "32.11",
+          "text": "Probability generation (P50/P90)",
+          "status": "pass",
+          "comment": "Present in 32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP Appx"
+        },
+        {
+          "id": "32.12",
+          "text": "Simulasi soiling 0%",
+          "status": "pass",
+          "comment": "Present in 32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP Appx"
+        },
+        {
+          "id": "32.13",
+          "text": "Zip file & pdf report",
+          "status": "pass",
+          "comment": "Present in 32.Pvsyst Cleo Bojonegoro_Soiling 0__ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §C.3.c"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Cable Schedule",
+      "items": [
+        {
+          "id": "33.1",
+          "text": "Kolom From - To",
+          "status": "pass",
+          "comment": "Present in 33.Cable Schdule_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.6"
+        },
+        {
+          "id": "33.2",
+          "text": "Kabel PV, grounding, interkoneksi",
+          "status": "check",
+          "comment": "Drawing exists (33.Cable Schdule_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §D.6"
+        },
+        {
+          "id": "33.3",
+          "text": "Kolom jenis, brand, ukuran",
+          "status": "check",
+          "comment": "Drawing exists (33.Cable Schdule_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §D.6"
+        },
+        {
+          "id": "33.4",
+          "text": "Kolom voltage drop",
+          "status": "pass",
+          "comment": "Present in 33.Cable Schdule_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.6"
+        },
+        {
+          "id": "33.5",
+          "text": "Estimasi panjang kabel",
+          "status": "check",
+          "comment": "Drawing exists (33.Cable Schdule_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §D.6"
+        },
+        {
+          "id": "33.6",
+          "text": "Panjang DC 0-240m min 4mm",
+          "status": "check",
+          "comment": "Drawing exists (33.Cable Schdule_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §D.6"
+        },
+        {
+          "id": "33.7",
+          "text": "Total cable run (+ & -)",
+          "status": "pass",
+          "comment": "Present in 33.Cable Schdule_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.6"
+        },
+        {
+          "id": "33.8",
+          "text": "Template Xurya",
+          "status": "pass",
+          "comment": "Present in 33.Cable Schdule_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §D.6"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Cable Tray Details",
+      "items": [
+        {
+          "id": "34.1",
+          "text": "Layout tray terpisah",
+          "status": "pass",
+          "comment": "Present in 34.Cable Tray Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.6"
+        },
+        {
+          "id": "34.2",
+          "text": "Jarak tray ke atap",
+          "status": "pass",
+          "comment": "Present in 34.Cable Tray Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.6"
+        },
+        {
+          "id": "34.3",
+          "text": "Crossing antar array",
+          "status": "check",
+          "comment": "Drawing exists (34.Cable Tray Details_ASBLT.pdf) — verify visually",
+          "rfpRef": "RFP §B.6"
+        },
+        {
+          "id": "34.4",
+          "text": "End plate tray",
+          "status": "pass",
+          "comment": "Present in 34.Cable Tray Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.6"
+        },
+        {
+          "id": "34.5",
+          "text": "Cover tray clamp",
+          "status": "pass",
+          "comment": "Present in 34.Cable Tray Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.6"
+        },
+        {
+          "id": "34.6",
+          "text": "Clamp tiap 120cm",
+          "status": "pass",
+          "comment": "Present in 34.Cable Tray Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.6"
+        },
+        {
+          "id": "34.7",
+          "text": "Cover clamp pakai baut",
+          "status": "pass",
+          "comment": "Present in 34.Cable Tray Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.6"
+        },
+        {
+          "id": "34.8",
+          "text": "Sambungan antar tray",
+          "status": "pass",
+          "comment": "Present in 34.Cable Tray Details_ASBLT.pdf — item verified from Asbuilt",
+          "rfpRef": "RFP §B.6"
+        }
+      ]
+    }
+  ]
+}
