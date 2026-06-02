@@ -397,7 +397,7 @@ export default function App() {
         </div>
       </nav>
       {page === 'home' ? (
-        <LandingPage onNavigate={setPage} />
+        <LandingPage onNavigate={(id) => setPage(id as AppPage)} />
       ) : page === 'string-calc' ? (
         <AppProvider>
           <AppContent />
@@ -413,7 +413,7 @@ export default function App() {
       ) : page === 'pdc-verify' ? (
         <PdcVerifyPage />
       ) : (
-        <LandingPage onNavigate={setPage} />
+        <LandingPage onNavigate={(id) => setPage(id as AppPage)} />
       )}
     </div>
   )

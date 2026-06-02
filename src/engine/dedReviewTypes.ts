@@ -87,7 +87,7 @@ export function validateImportedData(data: unknown): { valid: true; data: Import
     }
   }
 
-  return { valid: true, data: d as ImportedReviewData }
+  return { valid: true, data: d as unknown as ImportedReviewData }
 }
 
 const STORAGE_KEY = 'hermes-ded-review-session'

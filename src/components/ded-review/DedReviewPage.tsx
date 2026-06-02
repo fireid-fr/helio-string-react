@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
+import { useState, useMemo, useCallback, useRef } from 'react'
 import * as XLSX from 'xlsx'
 import '../../styles/ded-review.css'
 import { dedReviewCategories, dedReviewSummary } from '../../presets/dedReviewData'
@@ -17,13 +17,13 @@ export default function DedReviewPage() {
   const [search, setSearch] = useState('')
   const [session, setSession] = useState<ReviewSession | null>(() => loadReviewSession())
   const [editingNote, setEditingNote] = useState<string | null>(null)
-  const [importedData, setImportedData] = useState<ImportedReviewData | null>(() => loadImportedData())
+  const [importedData, _setImportedData] = useState<ImportedReviewData | null>(() => loadImportedData())
   const noteRefs = useRef<Record<string, HTMLTextAreaElement | null>>({})
 
   // Project info from imported data or default
   const projectInfo = useMemo(() => ({
     name: importedData?.projectName ?? session?.projectName ?? dedReviewSummary.projectName,
-    location: importedData?.projectLocation ?? session?.projectLocation ?? dedReviewSummary.location,
+    location: importedData?.location ?? dedReviewSummary.location,
     capacity: importedData?.capacityKw ?? dedReviewSummary.capacityKw,
     generated: importedData?.generated ?? dedReviewSummary.generated,
   }), [importedData, session])
@@ -34,7 +34,7 @@ export default function DedReviewPage() {
       return importedData.categories.map(cat => ({
         id: cat.id,
         name: cat.name,
-        items: cat.items.map((item, idx) => ({
+        items: cat.items.map((item) => ({
           id: item.id,
           text: item.text,
           status: item.status,
@@ -51,17 +51,17 @@ export default function DedReviewPage() {
     return baseCategories.map(cat => ({
       ...cat,
       items: cat.items.map(item => {
-        if (!session) return item
+        if (!session) return item as import('../../engine/dedReviewTypes').ChecklistItem
         const override = session.items[item.id]
-        if (!override) return item
+        if (!override) return item as import('../../engine/dedReviewTypes').ChecklistItem
         return {
           ...item,
           userStatus: override.userStatus,
           userNote: override.userNote,
-        }
+        } as import('../../engine/dedReviewTypes').ChecklistItem
       }),
     }))
-  }, [session])
+  }, [baseCategories, session])
 
   // Save session when items change
   const updateSession = useCallback((itemId: string, updates: { userStatus?: ReviewStatus; userNote?: string }) => {
@@ -104,7 +104,7 @@ export default function DedReviewPage() {
 
   const exportXLSX = useCallback(() => {
     const prjName = importedData?.projectName ?? session?.projectName ?? dedReviewSummary.projectName
-    const prjLoc = importedData?.projectLocation ?? session?.projectLocation ?? dedReviewSummary.location
+    const prjLoc = importedData?.location ?? dedReviewSummary.location
     const prjGen = importedData?.generated ?? dedReviewSummary.generated
     // Build header rows
     const header = [
@@ -150,7 +150,7 @@ export default function DedReviewPage() {
   const exportJSON = useCallback(() => {
     const allCat = categoriesWithSession
     const prjName = importedData?.projectName ?? session?.projectName ?? dedReviewSummary.projectName
-    const prjLoc = importedData?.projectLocation ?? session?.projectLocation ?? dedReviewSummary.location
+    const prjLoc = importedData?.location ?? dedReviewSummary.location
     const prjGen = importedData?.generated ?? dedReviewSummary.generated
     const data = {
       project: prjName,

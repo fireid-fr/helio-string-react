@@ -4,7 +4,7 @@ import { modulePresets } from '../../presets/modules'
 import { inverterPresets } from '../../presets/inverters'
 import { ModuleSpec, InverterSpec } from '../../engine/types'
 import {
-  calculateStringSizing, StringSizingInput, TempMethod, NsOption
+  calculateStringSizing, StringSizingInput, TempMethod
 } from '../../engine/stringSizingCalc'
 
 /* ==================== Helpers ==================== */
