@@ -16,6 +16,7 @@ export interface ModuleSpec {
   height: number   // mm
   width: number    // mm
   weight: number   // kg
+  bifacialFactor?: number // % (0 = monofacial, 70-80 = bifacial)
 }
 
 export interface InverterSpec {
@@ -33,12 +34,19 @@ export interface InverterSpec {
   inputsPerMppt: number
 }
 
+export interface BifacialParams {
+  enabled: boolean
+  albedo: number       // % ground reflectivity (e.g. 20 for grass, 30 for concrete)
+  mountingHeight: number // meters above ground
+}
+
 export interface SiteConditions {
   tempMin: number      // °C
   tempMax: number      // °C
   irradiance: number   // W/m²
   tempMethod: 'noct' | 'stc' | 'manual'
   manualCellTemp: number // °C (only used when tempMethod === 'manual')
+  bifacial?: BifacialParams
 }
 
 export interface CableParams {
