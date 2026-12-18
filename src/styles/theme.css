@@ -656,6 +656,12 @@ canvas { width: 100% !important; height: 100% !important; }
 .main-nav-tabs {
   display: flex;
   gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.main-nav-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .main-nav-tab {

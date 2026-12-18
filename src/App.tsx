@@ -23,6 +23,7 @@ import LandingPage from './components/landing/LandingPage'
 import StringSizingPage from './components/string-sizing/StringSizingPage'
 import DedReviewPage from './components/ded-review/DedReviewPage'
 import PdcVerifyPage from './components/pdc-verify/PdcVerifyPage'
+import CableTrayPage from './components/cable-tray/CableTrayPage'
 
 type VizTab = 'iv-curve' | 'schematic' | 'dimension' | 'safety'
 const TABS: { id: VizTab; label: string; icon: string }[] = [
@@ -360,12 +361,13 @@ function AppContent() {
   )
 }
 
-type AppPage = 'home' | 'string-calc' | 'cable-breaker' | 'pfc' | 'string-sizing' | 'ded-review' | 'pdc-verify'
+type AppPage = 'home' | 'string-calc' | 'cable-breaker' | 'cable-tray' | 'pfc' | 'string-sizing' | 'ded-review' | 'pdc-verify'
 
 const NAV_TABS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'home',          label: 'Home',                     icon: '🏠' },
   { id: 'string-calc',   label: 'PV String Configurator',   icon: '☀️' },
   { id: 'cable-breaker', label: 'Cable & Breaker Sizing',   icon: '⚡' },
+  { id: 'cable-tray',    label: 'Cable Tray Sizing',        icon: '📐' },
   { id: 'pfc',           label: 'Power Factor Correction',   icon: '🔋' },
   { id: 'string-sizing', label: 'String Sizing Quick Check', icon: '⚙️' },
   { id: 'ded-review',    label: 'DED QC Review',             icon: '📋' },
@@ -404,6 +406,8 @@ export default function App() {
         </AppProvider>
       ) : page === 'cable-breaker' ? (
         <CableBreakerPage />
+      ) : page === 'cable-tray' ? (
+        <CableTrayPage />
       ) : page === 'pfc' ? (
         <PFCPage />
       ) : page === 'string-sizing' ? (

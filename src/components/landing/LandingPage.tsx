@@ -34,6 +34,16 @@ const TOOLS: ToolCard[] = [
     gradient: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
   },
   {
+    id: 'cable-tray',
+    icon: '📐',
+    title: 'Cable Tray Sizing',
+    subtitle: 'Perbandingan Luasan Kabel vs Tray',
+    description: 'Kalkulator fill ratio cable tray dengan katalog lengkap kabel Solar PV (4/6/10 mm² EN 50618), NYY, N2XY, NYFGbY, FRC, kontrol & data serta semua ukuran tray standar.',
+    features: ['Fill ratio π/4·D² & D²', 'Katalog kabel PV, Power & Data', 'Perforated, Ladder, Wiremesh, Duct', 'Visualisasi penampang SVG', 'Rekomendasi tray otomatis & CSV'],
+    color: '#f59e0b',
+    gradient: 'linear-gradient(135deg, #f59e0b 0%, #06b6d4 100%)',
+  },
+  {
     id: 'pfc',
     icon: '🔋',
     title: 'Power Factor Correction',
