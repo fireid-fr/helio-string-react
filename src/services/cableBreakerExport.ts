@@ -45,6 +45,7 @@ function sanitizePdfText(text: string): string {
   return text
     .replace(/✅/g, '[OK]')
     .replace(/⚠️|⚠/g, '[WARN]')
+    .replace(/ℹ️|ℹ/g, '[INFO]')
     .replace(/⚡/g, '[MARGINAL]')
     .replace(/📉/g, '[VDROP]')
     .replace(/🔌/g, '[PROT]')
@@ -183,9 +184,10 @@ export function exportCableBreakerPDF(
       kvRow('Equivalent Array Power', `${result.powerKw.toFixed(2)} kW`)
     }
     kvRow('Protection Voltage Class', `${input.dcVocClass ?? 1500} V DC`)
+    const isPv156 = input.dcInputMode !== 'power' && input.dcSafetyMode !== 'feeder_125'
     kvRow(
       'DC Safety Factor',
-      `${result.safetyFactorUsed.toFixed(2)}x (${input.dcSafetyMode === 'feeder_125' ? 'DC Feeder' : 'IEC 62548 PV'})`,
+      `${result.safetyFactorUsed.toFixed(2)}x (${isPv156 ? 'IEC 62548 PV' : 'DC Feeder'})`,
     )
   } else {
     kvRow('Load / Inverter Power', `${result.powerKw.toFixed(2)} kW`)
@@ -351,10 +353,11 @@ export function exportCableBreakerXLSX(
       rows.push(['Equivalent Array Power', result.powerKw, 'kW'])
     }
     rows.push(['Protection Voltage Class', input.dcVocClass ?? 1500, 'V DC'])
+    const isPv156 = input.dcInputMode !== 'power' && input.dcSafetyMode !== 'feeder_125'
     rows.push([
       'DC Safety Factor Mode',
       result.safetyFactorUsed,
-      input.dcSafetyMode === 'feeder_125' ? '1.25× DC Feeder' : '1.56× IEC 62548 PV',
+      isPv156 ? '1.56× IEC 62548 PV' : '1.25× DC Feeder',
     ])
   } else {
     rows.push(['Load / Inverter Power', result.powerKw, 'kW'])

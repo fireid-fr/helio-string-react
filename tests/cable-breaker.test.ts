@@ -238,3 +238,117 @@ test('Zero-input guard, NaN/Infinity guard, legacy lvVoltage fallback, and unava
   }
   assert.equal(prefill.seq, 1)
 })
+
+test('DC > 32A combiner uses DC MCCB label while <= 32A uses gPV String Fuse / DC MCB and emits Np <= 2 optional fusing note', () => {
+  const base = createDefaultCableBreakerInput()
+
+  // 1 x 13.9 A -> 25 A <= 32 A -> gPV DC String Fuse / DC MCB 1500V DC + optional fusing note
+  const singleStr = calculateCableBreaker({
+    ...base,
+    systemMode: 'dc',
+    dcInputMode: 'isc',
+    dcVoltageV: 700,
+    dcVocClass: 1500,
+    stringIsc: 13.9,
+    stringCount: 1,
+    dcSafetyMode: 'pv_156',
+    cableLength: 25,
+  })
+  assert.equal(singleStr.recommendedBreaker, 25)
+  assert.equal(singleStr.protectionDeviceLabel, 'gPV DC String Fuse / DC MCB 1500V DC')
+  assert.ok(singleStr.messages.some(m => m.includes('optional for ≤ 2 parallel strings')))
+
+  // 4 x 14 A -> 56 * 1.56 = 87.36 -> 100 A > 32 A -> DC MCCB 1500V DC (and no <= 2 strings note)
+  const combiner = calculateCableBreaker({
+    ...base,
+    systemMode: 'dc',
+    dcInputMode: 'isc',
+    dcVoltageV: 750,
+    dcVocClass: 1500,
+    stringIsc: 14,
+    stringCount: 4,
+    dcSafetyMode: 'pv_156',
+    cableLength: 50,
+  })
+  assert.equal(combiner.recommendedBreaker, 100)
+  assert.equal(combiner.protectionDeviceLabel, 'DC MCCB 1500V DC')
+  assert.ok(!combiner.messages.some(m => m.includes('optional for ≤ 2 parallel strings')))
+})
+
+test('Voltage-class mismatch warnings and max-rating saturation / MV CT relay notes', () => {
+  const base = createDefaultCableBreakerInput()
+
+  // DC voltage 1200V exceeds 1000V DC protection class -> overload
+  const dcOverClass = calculateCableBreaker({
+    ...base,
+    systemMode: 'dc',
+    dcInputMode: 'isc',
+    dcVoltageV: 1200,
+    dcVocClass: 1000,
+    stringIsc: 13.9,
+    stringCount: 1,
+    cableLength: 30,
+  })
+  assert.equal(dcOverClass.overallStatus, 'overload')
+  assert.ok(dcOverClass.messages.some(m => m.includes('exceeds selected 1000 V DC protection class')))
+
+  // LV AC 1200V > 1000V -> warning
+  const lvHighV = calculateCableBreaker({
+    ...base,
+    systemMode: 'ac',
+    voltageOption: 'lv',
+    phases: 3,
+    acVoltageV: 1200,
+    powerKw: 100,
+    cableLength: 40,
+  })
+  assert.equal(lvHighV.overallStatus, 'warning')
+  assert.ok(lvHighV.messages.some(m => m.includes('exceeds standard 0.6/1 kV LV cable rating')))
+
+  // MV 12000 kW @ 20 kV -> transformer > 10000 kVA saturation warning
+  const mvTrafoSat = calculateCableBreaker({
+    ...base,
+    systemMode: 'ac',
+    voltageOption: 'mv',
+    phases: 3,
+    acVoltageV: 20000,
+    powerKw: 12000,
+    cosPhi: 0.95,
+    cableLength: 100,
+  })
+  assert.equal(mvTrafoSat.recommendedTransformerKVA, 10000)
+  assert.ok(mvTrafoSat.transformerRequiredKVA > 10000)
+  assert.equal(mvTrafoSat.overallStatus, 'warning')
+  assert.ok(mvTrafoSat.messages.some(m => m.includes('exceeds max standard single unit (10000 kVA)')))
+
+  // MV auto mode where recommendedBreaker (160 A) > cableTotalAmpacity (150 A) emits CT/relay note instead of "operating near limit"
+  const mvCtNote = calculateCableBreaker({
+    ...base,
+    systemMode: 'ac',
+    voltageOption: 'mv',
+    phases: 3,
+    acVoltageV: 20000,
+    powerKw: 3500,
+    cosPhi: 0.95,
+    cableLength: 50,
+    installMethod: 'air',
+    ambientTemp: 30,
+  })
+  assert.ok(mvCtNote.recommendedBreaker > mvCtNote.cableTotalAmpacity)
+  assert.ok(mvCtNote.messages.some(m => m.includes('configure VCB CT/protection relay trip')))
+  assert.ok(!mvCtNote.messages.some(m => m.includes('operating near limit')))
+
+  // Breaker saturation: 6000 kW @ 400 V -> breakerReq > 6300 A -> overload
+  const breakerSat = calculateCableBreaker({
+    ...base,
+    systemMode: 'ac',
+    voltageOption: 'lv',
+    phases: 3,
+    acVoltageV: 400,
+    powerKw: 6000,
+    cosPhi: 0.95,
+    cableLength: 20,
+  })
+  assert.equal(breakerSat.overallStatus, 'overload')
+  assert.ok(breakerSat.messages.some(m => m.includes('exceeds max standard device table (6300 A)')))
+})

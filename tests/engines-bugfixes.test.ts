@@ -86,3 +86,12 @@ test('getRecommendedTrays prefers standard wide tray (100x50) over narrow deep t
   assert.equal(recs[0].w, 100)
   assert.equal(recs[0].h, 50)
 })
+
+test('getRecommendedTrays ranks wide 100x50 ahead of smaller-area narrow 50x75 when minArea is 3000 mm2', () => {
+  const recs = getRecommendedTrays('perforated', 1200, 40, 6.1) // minArea = 3000 mm²
+  assert.ok(recs.length >= 2)
+  assert.equal(recs[0].w, 100)
+  assert.equal(recs[0].h, 50)
+  const narrowIdx = recs.findIndex(r => r.w === 50 && r.h === 75)
+  assert.ok(narrowIdx > 0)
+})

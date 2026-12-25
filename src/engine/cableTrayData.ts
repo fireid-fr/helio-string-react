@@ -359,7 +359,7 @@ export function getRecommendedTrays(
     }
   }
 
-  recs.sort((a, b) => a.area - b.area || (a.w >= a.h ? 0 : 1) - (b.w >= b.h ? 0 : 1) || a.h - b.h || a.w - b.w)
+  recs.sort((a, b) => (a.w >= a.h ? 0 : 1) - (b.w >= b.h ? 0 : 1) || a.area - b.area || a.h - b.h || a.w - b.w)
   return recs
 }
 

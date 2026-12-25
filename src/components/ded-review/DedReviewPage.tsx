@@ -15,9 +15,10 @@ export default function DedReviewPage() {
   const [expandedCats, setExpandedCats] = useState<Set<number>>(new Set([1, 2, 3, 4, 32]))
   const [filter, setFilter] = useState<ReviewStatus | 'all'>('all')
   const [search, setSearch] = useState('')
-  const [session, setSession] = useState<ReviewSession | null>(() => loadReviewSession())
-  const [editingNote, setEditingNote] = useState<string | null>(null)
   const [importedData, setImportedData] = useState<ImportedReviewData | null>(() => loadImportedData())
+  const activeDatasetKey = importedData ? `import:${importedData.projectName}` : 'default'
+  const [session, setSession] = useState<ReviewSession | null>(() => loadReviewSession(activeDatasetKey))
+  const [editingNote, setEditingNote] = useState<string | null>(null)
   const [importError, setImportError] = useState<string | null>(null)
   const noteRefs = useRef<Record<string, HTMLTextAreaElement | null>>({})
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -70,7 +71,7 @@ export default function DedReviewPage() {
     setSession(prev => {
       const now = new Date().toISOString().split('T')[0]
       const current = prev ?? {
-        projectName: dedReviewSummary.projectName,
+        projectName: projectInfo.name,
         updatedAt: now,
         items: {},
       }
@@ -83,11 +84,11 @@ export default function DedReviewPage() {
       } else {
         newItems[itemId] = merged
       }
-      const next = { ...current, items: newItems, updatedAt: now }
-      saveReviewSession(next)
+      const next = { ...current, projectName: projectInfo.name, items: newItems, updatedAt: now }
+      saveReviewSession(next, activeDatasetKey)
       return next
     })
-  }, [])
+  }, [activeDatasetKey, projectInfo.name])
 
   const toggleStatus = useCallback((itemId: string, currentStatus: ReviewStatus, userStatus?: ReviewStatus) => {
     const effective = userStatus ?? currentStatus
@@ -100,9 +101,9 @@ export default function DedReviewPage() {
   }, [updateSession])
 
   const resetAll = useCallback(() => {
-    clearReviewSession()
+    clearReviewSession(activeDatasetKey)
     setSession(null)
-  }, [])
+  }, [activeDatasetKey])
 
   const handleImportJSON = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -119,6 +120,8 @@ export default function DedReviewPage() {
         }
         saveImportedData(check.data)
         setImportedData(check.data)
+        setSession(loadReviewSession(`import:${check.data.projectName}`))
+        setEditingNote(null)
         setExpandedCats(new Set(check.data.categories.map(c => c.id)))
         setImportError(null)
       } catch {
@@ -131,6 +134,8 @@ export default function DedReviewPage() {
   const handleRestoreDefaultDataset = useCallback(() => {
     clearImportedData()
     setImportedData(null)
+    setSession(loadReviewSession('default'))
+    setEditingNote(null)
     setImportError(null)
     setExpandedCats(new Set([1, 2, 3, 4, 32]))
   }, [])

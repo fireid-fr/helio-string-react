@@ -308,6 +308,7 @@ function AppContent({ onSizeAcCable, onSizeDcCable, onSizeDcTray }: AppContentPr
                     <button
                       type="button"
                       className="btn btn-sm btn-secondary"
+                      style={{ position: 'relative', zIndex: 2 }}
                       onClick={() => onSizeAcCable(config, result)}
                       title="Open Cable & Breaker Sizing pre-filled with this inverter's AC output"
                     >
@@ -316,6 +317,7 @@ function AppContent({ onSizeAcCable, onSizeDcCable, onSizeDcTray }: AppContentPr
                     <button
                       type="button"
                       className="btn btn-sm btn-secondary"
+                      style={{ position: 'relative', zIndex: 2 }}
                       onClick={() => onSizeDcCable(config, result)}
                       title="Open Cable & Breaker Sizing pre-filled with DC string parameters"
                     >
@@ -324,6 +326,7 @@ function AppContent({ onSizeAcCable, onSizeDcCable, onSizeDcTray }: AppContentPr
                     <button
                       type="button"
                       className="btn btn-sm btn-secondary"
+                      style={{ position: 'relative', zIndex: 2 }}
                       onClick={() => onSizeDcTray(config, result)}
                       title="Open Cable Tray Sizing pre-filled with 2× total strings PV cables"
                     >

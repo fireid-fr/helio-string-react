@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { calculateAll } from '../src/engine/calculations'
 import { buildAcCablePrefill, buildDcCablePrefill, buildDcTrayPrefill } from '../src/engine/handoff'
-import { validateImportedData } from '../src/engine/dedReviewTypes'
+import { validateImportedData, loadReviewSession, saveReviewSession, clearReviewSession } from '../src/engine/dedReviewTypes'
 import { modulePresets } from '../src/presets/modules'
 import { inverterPresets } from '../src/presets/inverters'
 
@@ -71,4 +71,50 @@ test('test-import.json in repo root validates cleanly with validateImportedData'
   const raw = JSON.parse(readFileSync(new URL('../test-import.json', import.meta.url), 'utf8'))
   const check = validateImportedData(raw)
   assert.equal(check.valid, true)
+})
+
+test('loadReviewSession and saveReviewSession isolate overrides per datasetKey while keeping default key compatible', () => {
+  const store = new Map<string, string>()
+  const prevStorage = (globalThis as { localStorage?: Storage }).localStorage
+  ;(globalThis as { localStorage: Storage }).localStorage = {
+    get length() { return store.size },
+    clear() { store.clear() },
+    key(index: number) { return Array.from(store.keys())[index] ?? null },
+    getItem(key: string) { return store.get(key) ?? null },
+    setItem(key: string, value: string) { store.set(key, value) },
+    removeItem(key: string) { store.delete(key) },
+  }
+
+  try {
+    saveReviewSession({
+      projectName: 'Default Project',
+      updatedAt: '2026-12-25',
+      items: { '1.1': { userStatus: 'fail', userNote: 'Default note' } },
+    })
+    assert.ok(store.has('hermes-ded-review-session'))
+    assert.equal(loadReviewSession('default')?.items['1.1']?.userNote, 'Default note')
+    assert.equal(loadReviewSession('import:Custom Solar'), null)
+
+    saveReviewSession(
+      {
+        projectName: 'Custom Solar',
+        updatedAt: '2026-12-25',
+        items: { '1.1': { userStatus: 'pass', userNote: 'Imported note' } },
+      },
+      'import:Custom Solar',
+    )
+    assert.ok(store.has('hermes-ded-review-session:import:Custom Solar'))
+    assert.equal(loadReviewSession('default')?.items['1.1']?.userNote, 'Default note')
+    assert.equal(loadReviewSession('import:Custom Solar')?.items['1.1']?.userNote, 'Imported note')
+
+    clearReviewSession('import:Custom Solar')
+    assert.equal(loadReviewSession('import:Custom Solar'), null)
+    assert.equal(loadReviewSession('default')?.items['1.1']?.userNote, 'Default note')
+  } finally {
+    if (prevStorage === undefined) {
+      delete (globalThis as { localStorage?: Storage }).localStorage
+    } else {
+      ;(globalThis as { localStorage: Storage }).localStorage = prevStorage
+    }
+  }
 })

@@ -388,9 +388,15 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
     recommendedBreaker = findNextRating(standardBreakerSizes, breakerReq)
   }
 
-  const protectionDeviceLabel = isMv
-    ? `MV HRC Fuse / VCB ${recommendedBreaker}A Trip`
-    : baseProtectionLabel
+  const protectionDeviceLabel = isDc
+    ? recommendedBreaker <= 32
+      ? dcInputMode === 'isc'
+        ? `gPV DC String Fuse / DC MCB ${dcVocClass}V DC`
+        : `DC MCB ${dcVocClass}V DC`
+      : `DC MCCB ${dcVocClass}V DC`
+    : isMv
+      ? `MV HRC Fuse / VCB ${recommendedBreaker}A Trip`
+      : baseProtectionLabel
 
   const breakerMargin = designCurrent > 0
     ? ((recommendedBreaker - designCurrent) / designCurrent) * 100
@@ -619,6 +625,10 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
     messages.push(
       `🔌 Protection (${recommendedBreaker} A) exceeds cable ampacity (${cableTotalAmpacity.toFixed(1)} A) — cable not coordinated (Iz < In)`,
     )
+  } else if (isMv && cableTotalAmpacity > 0 && recommendedBreaker > cableTotalAmpacity) {
+    messages.push(
+      `ℹ️ MV frame/fuse rating (${recommendedBreaker} A) > cable KHA (${cableTotalAmpacity.toFixed(1)} A) — configure VCB CT/protection relay trip ≤ ${cableTotalAmpacity.toFixed(1)} A (do not use uncoordinated ${recommendedBreaker} A HRC fuse)`,
+    )
   } else if (cableTotalAmpacity > 0) {
     const breakerToCable = (recommendedBreaker / cableTotalAmpacity) * 100
     if (breakerToCable > 90) {
@@ -630,6 +640,37 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
         `✅ Protection (${recommendedBreaker} A · ${protectionDeviceLabel}) coordinated with cable (${cableTotalAmpacity.toFixed(1)} A)`,
       )
     }
+  }
+
+  if (breakerReq > recommendedBreaker) {
+    overallStatus = 'overload'
+    messages.push(
+      `⚠️ Required protection rating (${breakerReq.toFixed(1)} A) exceeds max standard device table (${recommendedBreaker} A) — use parallel feeders or ACB/custom switchgear.`,
+    )
+  }
+
+  if (!isDc && !isMv && voltage > 1000) {
+    overallStatus = overallStatus === 'overload' ? 'overload' : 'warning'
+    messages.push(
+      `⚠️ Voltage (${voltage} V AC) exceeds standard 0.6/1 kV LV cable rating — verify 1.5 kV insulation or switch to MV.`,
+    )
+  }
+  if (!isDc && isMv && (voltage < 1000 || voltage > 50000)) {
+    overallStatus = overallStatus === 'overload' ? 'overload' : 'warning'
+    messages.push(
+      `⚠️ MV voltage (${(voltage / 1000).toFixed(1)} kV) is outside standard 1–36 kV MV XLPE cable class.`,
+    )
+  }
+  if (isDc && voltage > dcVocClass) {
+    overallStatus = 'overload'
+    messages.push(
+      `⚠️ Operating DC voltage (${voltage} V) exceeds selected ${dcVocClass} V DC protection class!`,
+    )
+  }
+  if (isDc && isReady && dcInputMode === 'isc' && stringCount <= 2) {
+    messages.push(
+      'ℹ️ Inline string fusing is optional for ≤ 2 parallel strings (IEC 62548) unless potential backfeed exceeds module reverse-current rating; use DC MCB/isolator as needed.',
+    )
   }
 
   const cableLabel = `${selectedCableSize} mm²`
@@ -656,6 +697,12 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
   )
 
   if (isMv) {
+    if (transformerRequiredKVA > recommendedTransformerKVA) {
+      overallStatus = overallStatus === 'overload' ? 'overload' : 'warning'
+      messages.push(
+        `⚠️ Required transformer (${transformerRequiredKVA.toFixed(1)} kVA) exceeds max standard single unit (${recommendedTransformerKVA} kVA) — use parallel transformers.`,
+      )
+    }
     messages.push(
       `🏭 Recommended transformer: ${recommendedTransformerKVA} kVA (load ${apparentPowerKVA.toFixed(1)} kVA ÷ ${(TRANSFORMER_LOADING * 100).toFixed(0)}% loading = ${transformerRequiredKVA.toFixed(1)} kVA) — SPLN No.50/1997`,
     )

@@ -93,21 +93,27 @@ export function validateImportedData(data: unknown): { valid: true; data: Import
 const STORAGE_KEY = 'hermes-ded-review-session'
 const IMPORT_KEY = 'hermes-ded-review-imported'
 
-export function loadReviewSession(): ReviewSession | null {
+function getSessionStorageKey(datasetKey?: string): string {
+  return !datasetKey || datasetKey === 'default'
+    ? STORAGE_KEY
+    : `${STORAGE_KEY}:${datasetKey}`
+}
+
+export function loadReviewSession(datasetKey?: string): ReviewSession | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(getSessionStorageKey(datasetKey))
     return raw ? JSON.parse(raw) : null
   } catch {
     return null
   }
 }
 
-export function saveReviewSession(session: ReviewSession): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+export function saveReviewSession(session: ReviewSession, datasetKey?: string): void {
+  localStorage.setItem(getSessionStorageKey(datasetKey), JSON.stringify(session))
 }
 
-export function clearReviewSession(): void {
-  localStorage.removeItem(STORAGE_KEY)
+export function clearReviewSession(datasetKey?: string): void {
+  localStorage.removeItem(getSessionStorageKey(datasetKey))
 }
 
 // ===== Imported Data Storage =====

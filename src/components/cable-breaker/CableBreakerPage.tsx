@@ -518,7 +518,7 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
                   <input
                     type="number"
                     min={0}
-                    max={isMv ? 100 : 1500}
+                    max={isMv ? 150 : 1500}
                     step={isMv ? 0.1 : 1}
                     value={
                       drafts.acVoltage !== undefined
@@ -536,7 +536,18 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
                         isMv ? 1000 : 1,
                       )
                     }
-                    onBlur={() => clearDraft('acVoltage')}
+                    onBlur={() => {
+                      const rawDraft = drafts.acVoltage
+                      if (rawDraft === undefined || rawDraft.trim() !== '') {
+                        setInput(prev => {
+                          const minV = prev.voltageOption === 'mv' ? 1000 : 100
+                          const maxV = prev.voltageOption === 'mv' ? 150000 : 1500
+                          const clamped = Math.max(minV, Math.min(prev.acVoltageV, maxV))
+                          return clamped !== prev.acVoltageV ? { ...prev, acVoltageV: clamped } : prev
+                        })
+                      }
+                      clearDraft('acVoltage')
+                    }}
                     className="cb-input cb-input-md"
                   />
                   <span className="cb-unit-badge">{acUnitLabel}</span>
@@ -641,7 +652,16 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
                         set('dcVoltageV', val),
                       )
                     }
-                    onBlur={() => clearDraft('dcVoltage')}
+                    onBlur={() => {
+                      const rawDraft = drafts.dcVoltage
+                      if (rawDraft === undefined || rawDraft.trim() !== '') {
+                        setInput(prev => {
+                          const clamped = Math.max(12, Math.min(prev.dcVoltageV, 2000))
+                          return clamped !== prev.dcVoltageV ? { ...prev, dcVoltageV: clamped } : prev
+                        })
+                      }
+                      clearDraft('dcVoltage')
+                    }}
                     className="cb-input cb-input-md"
                   />
                   <span className="cb-unit-badge">V DC (Vmp)</span>
@@ -1146,7 +1166,7 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
                         <td>
                           {result.recommendedBreaker} A · {result.protectionDeviceLabel}
                         </td>
-                        <td className="st-ok">
+                        <td className={!isMv && result.recommendedBreaker > result.cableTotalAmpacity ? 'st-warning' : 'st-ok'}>
                           {!isMv && result.recommendedBreaker > result.cableTotalAmpacity
                             ? '⚠ Exceeds cable capacity!'
                             : `Margin: ${nf(result.breakerMargin, 0)}%`}
