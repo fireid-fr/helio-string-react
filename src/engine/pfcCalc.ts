@@ -126,19 +126,32 @@ export function calculatePFC(input: PFCInput): PFCResult {
   const { powerKw, currentPF, targetPF } = input
   const messages: string[] = []
 
-  if (powerKw <= 0 || currentPF <= 0 || targetPF <= 0) {
-    return {
-      isReady: false,
-      multiplier: 0,
-      requiredKvar: 0,
-      selectedBankKvar: 0,
-      actualCorrectedPF: 0,
-      reactivePowerBefore: 0,
-      apparentPowerBefore: 0,
-      reactivePowerAfter: 0,
-      apparentPowerAfter: 0,
-      messages: [],
-    }
+  const zeroResult = (msgs: string[]): PFCResult => ({
+    isReady: false,
+    multiplier: 0,
+    requiredKvar: 0,
+    selectedBankKvar: 0,
+    actualCorrectedPF: 0,
+    reactivePowerBefore: 0,
+    apparentPowerBefore: 0,
+    reactivePowerAfter: 0,
+    apparentPowerAfter: 0,
+    messages: msgs,
+  })
+
+  if (
+    !Number.isFinite(powerKw) ||
+    !Number.isFinite(currentPF) ||
+    !Number.isFinite(targetPF) ||
+    powerKw <= 0 ||
+    currentPF <= 0 ||
+    targetPF <= 0
+  ) {
+    return zeroResult([])
+  }
+
+  if (currentPF < 0.4) {
+    return zeroResult(['Current PF harus minimal 0.40.'])
   }
 
   if (targetPF <= currentPF) {
@@ -191,15 +204,15 @@ export function calculatePFC(input: PFCInput): PFCResult {
   }
 
   let currentReductionPct: number | undefined
-  if ((input.voltage ?? 0) > 0) {
+  if (input.voltage !== undefined && Number.isFinite(input.voltage) && input.voltage > 0) {
     const kPhase = input.phases === 1 ? 1 : Math.sqrt(3)
-    const I1 = (powerKw * 1000) / (kPhase * input.voltage! * pf1)
-    const I2 = (powerKw * 1000) / (kPhase * input.voltage! * actualCorrectedPF)
+    const I1 = (powerKw * 1000) / (kPhase * input.voltage * pf1)
+    const I2 = (powerKw * 1000) / (kPhase * input.voltage * actualCorrectedPF)
     currentReductionPct = ((I1 - I2) / I1) * 100
   }
 
   return {
-    isReady: currentPF >= 0.4,
+    isReady: true,
     multiplier,
     requiredKvar,
     selectedBankKvar,

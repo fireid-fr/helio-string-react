@@ -46,13 +46,32 @@ test('calculateStringSizing populates okVmpMax using vmpCold against inverter.ma
   }
 })
 
-test('calculatePFC guards zero inputs without NaN, handles PF=1.00 unity exactly, and computes 1-phase current reduction', () => {
+test('calculatePFC guards zero/NaN/below-0.4 inputs without NaN, handles PF=1.00 unity exactly, and computes 1-phase current reduction', () => {
   const empty = calculatePFC({ powerKw: 0, currentPF: 0, targetPF: 0, voltage: 0, phases: 3 })
   assert.equal(empty.isReady, false)
   assert.equal(Number.isNaN(empty.actualCorrectedPF), false)
   assert.equal(empty.actualCorrectedPF, 0)
   assert.equal(empty.requiredKvar, 0)
   assert.equal(empty.selectedBankKvar, 0)
+
+  const nanInput = calculatePFC({ powerKw: Number.NaN, currentPF: 0.75, targetPF: 0.95, voltage: Number.NaN, phases: 3 })
+  assert.equal(nanInput.isReady, false)
+  assert.equal(nanInput.actualCorrectedPF, 0)
+  assert.equal(nanInput.requiredKvar, 0)
+  assert.equal(nanInput.selectedBankKvar, 0)
+  assert.equal(nanInput.currentReductionPct, undefined)
+
+  const nanVoltage = calculatePFC({ powerKw: 20, currentPF: 0.75, targetPF: 0.95, voltage: Number.NaN, phases: 3 })
+  assert.equal(nanVoltage.isReady, true)
+  assert.equal(nanVoltage.currentReductionPct, undefined)
+
+  const lowPf = calculatePFC({ powerKw: 20, currentPF: 0.25, targetPF: 0.95, voltage: 400, phases: 3 })
+  assert.equal(lowPf.isReady, false)
+  assert.equal(lowPf.actualCorrectedPF, 0)
+  assert.equal(lowPf.requiredKvar, 0)
+  assert.equal(lowPf.selectedBankKvar, 0)
+  assert.equal(lowPf.currentReductionPct, undefined)
+  assert.ok(lowPf.messages.length > 0)
 
   assert.ok(Math.abs(tanFromPF(1.0)) < 1e-9)
 
