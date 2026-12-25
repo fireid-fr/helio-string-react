@@ -23,8 +23,9 @@ export interface NsOption {
   vmpHot: number
   vmpCold: number
   powerW: number
-  okVoc: boolean   // Voc_cold ≤ inverter.maxVdc
-  okVmp: boolean   // Vmp_hot ≥ inverter.minVmppt
+  okVoc: boolean    // Voc_cold ≤ inverter.maxVdc
+  okVmp: boolean    // Vmp_hot ≥ inverter.minVmppt
+  okVmpMax: boolean // Vmp_cold ≤ inverter.maxVmppt
   ok: boolean
   issue?: string
 }
@@ -126,12 +127,14 @@ export function calculateStringSizing(input: StringSizingInput): StringSizingRes
 
     const okVoc = vocCold <= inv.maxVdc
     const okVmp = vmpHot >= inv.minVmppt
+    const okVmpMax = vmpCold <= inv.maxVmppt
 
     let issue: string | undefined
     if (!okVoc) issue = `Voc ${vocCold.toFixed(0)}V > inverter max ${inv.maxVdc}V`
     else if (!okVmp) issue = `Vmp ${vmpHot.toFixed(0)}V < MPPT min ${inv.minVmppt}V`
+    else if (!okVmpMax) issue = `Vmp cold ${vmpCold.toFixed(0)}V > MPPT max ${inv.maxVmppt}V (clipping dingin)`
 
-    nsOptions.push({ ns, vocCold, vmpHot, vmpCold, powerW, okVoc, okVmp, ok: okVoc && okVmp, issue })
+    nsOptions.push({ ns, vocCold, vmpHot, vmpCold, powerW, okVoc, okVmp, okVmpMax, ok: okVoc && okVmp, issue })
   }
 
   // --- Best Ns ---

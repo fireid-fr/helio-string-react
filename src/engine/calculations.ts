@@ -16,8 +16,11 @@ export function calculateMpptResults(
   cellTempMax: number, site: SiteConditions
 ): MpptResult[] {
   const dT_hot = cellTempMax - 25
+  const dT_cold = site.tempMethod === 'stc' ? 0 : site.tempMin - 25
   const tcVmp = mod.tcPmp - mod.tcIsc
   const irradianceRatio = site.irradiance / 1000
+  const vocColdMod = mod.voc * (1 + (mod.tcVoc / 100) * dT_cold)
+  const vmpColdMod = mod.vmp * (1 + (tcVmp / 100) * dT_cold)
 
   return str.mpptNs.map((ns, idx) => {
     const np = str.mpptStrings[idx] || 0
@@ -25,6 +28,8 @@ export function calculateMpptResults(
     const vocMod = mod.voc * (1 + (mod.tcVoc / 100) * dT_hot)
     const vmpStr = vmpMod * ns
     const vocStr = vocMod * ns
+    const vocColdString = vocColdMod * ns
+    const vmpColdString = vmpColdMod * ns
 
     // Current depends on # of parallel strings, NOT on Ns
     const imp = mod.imp * irradianceRatio * np * (1 + (mod.tcIsc / 100) * dT_hot)
@@ -40,14 +45,29 @@ export function calculateMpptResults(
     if (isc > inv.maxIsc) issues.push(`Short-circuit ${isc.toFixed(2)}A exceeds MPPT limit ${inv.maxIsc}A`)
     if (np > 1 && impSingle > inv.maxInputA) issues.push(`Single-string Imp ${impSingle.toFixed(2)}A exceeds input terminal limit ${inv.maxInputA}A`)
     if (np > 1 && iscSingle > inv.maxInputA) issues.push(`Single-string Isc ${iscSingle.toFixed(2)}A exceeds input terminal limit ${inv.maxInputA}A`)
+    if (vocColdString > inv.maxVdc) issues.push(`Cold Voc ${vocColdString.toFixed(1)}V (@${site.tempMethod === 'stc' ? 25 : site.tempMin}°C) exceeds inverter max ${inv.maxVdc}V`)
     if (vocStr > inv.maxVdc) issues.push(`Voc ${vocStr.toFixed(1)}V exceeds inverter max ${inv.maxVdc}V`)
     if (vmpStr < inv.minVmppt) issues.push(`Vmp ${vmpStr.toFixed(1)}V below MPPT min ${inv.minVmppt}V`)
 
     let status: 'ok' | 'overcurrent' | 'overvoltage' | 'overpower' = 'ok'
     if (imp > inv.maxI || isc > inv.maxIsc) status = 'overcurrent'
-    if (vocStr > inv.maxVdc) status = 'overvoltage'
+    if (vocStr > inv.maxVdc || vocColdString > inv.maxVdc) status = 'overvoltage'
 
-    return { idx, ns, strings: np, vmpString: vmpStr, vocString: vocStr, imp, isc, powerKw, powerW, status, issues }
+    return {
+      idx,
+      ns,
+      strings: np,
+      vmpString: vmpStr,
+      vocString: vocStr,
+      vocColdString,
+      vmpColdString,
+      imp,
+      isc,
+      powerKw,
+      powerW,
+      status,
+      issues
+    }
   })
 }
 
@@ -63,7 +83,7 @@ export function calculateAll(
   str: StringConfig
 ): CalculationResult {
   const cellTempMax = calculateCellTemp(site, mod.noct)
-  const dT_cold = site.tempMin - 25
+  const dT_cold = site.tempMethod === 'stc' ? 0 : site.tempMin - 25
   const dT_hot = cellTempMax - 25
   const tcVmp = mod.tcPmp - mod.tcIsc
 
@@ -176,60 +196,81 @@ export function runSafetyChecks(
   _site: SiteConditions,
   cableVdropPct: number
 ): SafetyChecks {
+  const emptyMppt: MpptResult = {
+    idx: 0,
+    ns: 0,
+    strings: 0,
+    vmpString: 0,
+    vocString: 0,
+    vocColdString: 0,
+    vmpColdString: 0,
+    imp: 0,
+    isc: 0,
+    powerKw: 0,
+    powerW: 0,
+    status: 'ok',
+    issues: [],
+  }
   const worstMppt = calc.mpptResults.reduce((worst, m) =>
-    m.imp > worst.imp ? m : worst, calc.mpptResults[0] || { imp: 0, isc: 0, strings: 0, ns: 0 } as any)
+    m.imp > worst.imp ? m : worst, calc.mpptResults[0] ?? emptyMppt)
 
-  // Check each MPPT for voltage compliance
-  const vocFails = calc.mpptResults.filter(m => m.vocString > inv.maxVdc)
+  // Check each MPPT for voltage compliance (cold Voc/Vmp for max limits, hot Vmp for min limit)
+  const vocFails = calc.mpptResults.filter(m => m.vocColdString > inv.maxVdc)
   const vmpLow = calc.mpptResults.filter(m => m.vmpString < inv.minVmppt)
-  const vmpHigh = calc.mpptResults.filter(m => m.vmpString > inv.maxVmppt)
+  const vmpHigh = calc.mpptResults.filter(m => m.vmpColdString > inv.maxVmppt)
+
+  const maxVocCold = calc.mpptResults.reduce((max, m) => Math.max(max, m.vocColdString), 0)
+  const minVmpHot = calc.mpptResults.length > 0 ? Math.min(...calc.mpptResults.map(m => m.vmpString)) : 0
+  const maxVmpCold = calc.mpptResults.reduce((max, m) => Math.max(max, m.vmpColdString), 0)
 
   // Build summary strings
   const vocDetail = calc.mpptResults.map(m =>
-    `MPPT#${m.idx + 1}: ${m.ns}s = ${m.vocString.toFixed(1)}V ${m.vocString > inv.maxVdc ? '⚠ OVER' : '✓'}`
+    `MPPT#${m.idx + 1}: ${m.ns}s = ${m.vocColdString.toFixed(1)}V ${m.vocColdString > inv.maxVdc ? '⚠ OVER' : '✓'}`
   ).join(' | ')
   const vmpMinDetail = calc.mpptResults.map(m =>
     `MPPT#${m.idx + 1}: ${m.ns}s = ${m.vmpString.toFixed(1)}V ${m.vmpString < inv.minVmppt ? '⚠ LOW' : '✓'}`
   ).join(' | ')
   const vmpMaxDetail = calc.mpptResults.map(m =>
-    `MPPT#${m.idx + 1}: ${m.ns}s = ${m.vmpString.toFixed(1)}V ${m.vmpString > inv.maxVmppt ? '⚠ OVER' : '✓'}`
+    `MPPT#${m.idx + 1}: ${m.ns}s = ${m.vmpColdString.toFixed(1)}V ${m.vmpColdString > inv.maxVmppt ? '⚠ OVER' : '✓'}`
   ).join(' | ')
 
   const checks: SafetyChecks = {
     vocMax: {
       status: vocFails.length > 0 ? 'fail' : 'pass',
       title: 'Open Circuit Voltage Safety Check',
-      formula: `Max Voc across MPPTs = ${Math.max(...calc.mpptResults.map(m => m.vocString)).toFixed(1)}V ≤ Inverter Max (${inv.maxVdc}V) — ${vocDetail}`,
+      formula: `Max Cold Voc across MPPTs = ${maxVocCold.toFixed(1)}V ≤ Inverter Max (${inv.maxVdc}V) — ${vocDetail}`,
       detail: vocFails.length > 0
-        ? `CRITICAL: ${vocFails.length} MPPT(s) exceed inverter max voltage! This WILL destroy equipment.`
+        ? `CRITICAL: ${vocFails.length} MPPT(s) exceed inverter max voltage at cold temp! This WILL destroy equipment.`
         : 'All MPPTs within Voc limits.',
       margin: vocFails.length > 0
         ? `EXCEEDS LIMIT ON ${vocFails.length} MPPT(s)`
-        : `${(inv.maxVdc - Math.max(...calc.mpptResults.map(m => m.vocString))).toFixed(1)} V margin (worst MPPT)`,
+        : `${(inv.maxVdc - maxVocCold).toFixed(1)} V margin (worst MPPT)`,
       isCritical: true
     },
     vmpMin: {
       status: vmpLow.length > 0 ? 'fail' : 'pass',
       title: 'Minimum MPPT Voltage Check',
-      formula: `Min Vmp across MPPTs = ${Math.min(...calc.mpptResults.map(m => m.vmpString)).toFixed(1)}V ≥ Inverter Min (${inv.minVmppt}V) — ${vmpMinDetail}`,
+      formula: `Min Vmp across MPPTs = ${minVmpHot.toFixed(1)}V ≥ Inverter Min (${inv.minVmppt}V) — ${vmpMinDetail}`,
       detail: vmpLow.length > 0
         ? `${vmpLow.length} MPPT(s) below minimum MPPT tracking voltage.`
         : 'All MPPTs within minimum tracking voltage.',
       margin: vmpLow.length > 0
         ? `DEFICIT on ${vmpLow.length} MPPT(s)`
-        : `${(Math.min(...calc.mpptResults.map(m => m.vmpString)) - inv.minVmppt).toFixed(1)} V above min`,
+        : `${(minVmpHot - inv.minVmppt).toFixed(1)} V above min`,
       isCritical: false
     },
     vmpMax: {
-      status: vmpHigh.length > 0 ? 'fail' : 'pass',
+      status: vmpHigh.length > 0 ? (vocFails.length > 0 ? 'fail' : 'warning') : 'pass',
       title: 'Maximum MPPT Voltage Check',
-      formula: `Max Vmp across MPPTs = ${Math.max(...calc.mpptResults.map(m => m.vmpString)).toFixed(1)}V ≤ Inverter Max MPPT (${inv.maxVmppt}V) — ${vmpMaxDetail}`,
+      formula: `Max Cold Vmp across MPPTs = ${maxVmpCold.toFixed(1)}V ≤ Inverter Max MPPT (${inv.maxVmppt}V) — ${vmpMaxDetail}`,
       detail: vmpHigh.length > 0
-        ? `${vmpHigh.length} MPPT(s) above maximum MPPT tracking voltage.`
+        ? (vocFails.length > 0
+            ? `${vmpHigh.length} MPPT(s) above maximum MPPT tracking voltage.`
+            : `${vmpHigh.length} MPPT(s) cold Vmp exceeds maximum MPPT tracking voltage (cold-weather clipping, Voc still within limit).`)
         : 'All MPPTs within maximum tracking voltage.',
       margin: vmpHigh.length > 0
         ? `OVER on ${vmpHigh.length} MPPT(s)`
-        : `${(inv.maxVmppt - Math.max(...calc.mpptResults.map(m => m.vmpString))).toFixed(1)} V below max`,
+        : `${(inv.maxVmppt - maxVmpCold).toFixed(1)} V below max`,
       isCritical: false
     },
     impMax: {

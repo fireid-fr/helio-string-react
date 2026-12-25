@@ -26,6 +26,8 @@ export interface PFCInput {
 }
 
 export interface PFCResult {
+  /** Whether inputs are valid and ready for correction sizing */
+  isReady: boolean
   /** Multiplier k = tan(acos(PF₁)) − tan(acos(PF₂)) */
   multiplier: number
   /** Required reactive power */
@@ -92,7 +94,7 @@ export function lookupMultiplier(initialPF: number, targetPF: number): number | 
 
 /** tan(arccos(pf)) for a given power factor */
 export function tanFromPF(pf: number): number {
-  const angle = Math.acos(Math.max(0.01, Math.min(0.9999, pf)))
+  const angle = Math.acos(Math.max(0.01, Math.min(1.0, pf)))
   return Math.tan(angle)
 }
 
@@ -124,13 +126,42 @@ export function calculatePFC(input: PFCInput): PFCResult {
   const { powerKw, currentPF, targetPF } = input
   const messages: string[] = []
 
+  if (powerKw <= 0 || currentPF <= 0 || targetPF <= 0) {
+    return {
+      isReady: false,
+      multiplier: 0,
+      requiredKvar: 0,
+      selectedBankKvar: 0,
+      actualCorrectedPF: 0,
+      reactivePowerBefore: 0,
+      apparentPowerBefore: 0,
+      reactivePowerAfter: 0,
+      apparentPowerAfter: 0,
+      messages: [],
+    }
+  }
+
+  if (targetPF <= currentPF) {
+    const pfSafe = Math.max(0.40, Math.min(1.0, currentPF))
+    const qBefore = powerKw * tanFromPF(pfSafe)
+    const sBefore = Math.sqrt(powerKw * powerKw + qBefore * qBefore)
+    return {
+      isReady: false,
+      multiplier: 0,
+      requiredKvar: 0,
+      selectedBankKvar: 0,
+      actualCorrectedPF: currentPF,
+      reactivePowerBefore: qBefore,
+      apparentPowerBefore: sBefore,
+      reactivePowerAfter: qBefore,
+      apparentPowerAfter: sBefore,
+      messages: ['Target PF harus lebih besar dari Current PF.'],
+    }
+  }
+
   // Clamp inputs
   const pf1 = Math.max(0.40, Math.min(0.99, currentPF))
   const pf2 = Math.max(pf1 + 0.01, Math.min(1.00, targetPF))
-
-  if (pf2 <= pf1) {
-    messages.push('Target PF must be greater than current PF.')
-  }
 
   // Multiplier & required kVAR
   const multiplier = calcMultiplier(pf1, pf2)
@@ -146,7 +177,7 @@ export function calculatePFC(input: PFCInput): PFCResult {
   const S2 = Math.sqrt(powerKw * powerKw + Q2 * Q2)
 
   // Actual corrected PF
-  const actualCorrectedPF = powerKw / S2
+  const actualCorrectedPF = Math.min(powerKw / S2, 1.0)
 
   // Verify
   if (actualCorrectedPF > 0.99) {
@@ -158,37 +189,26 @@ export function calculatePFC(input: PFCInput): PFCResult {
   if (selectedBankKvar - requiredKvar > requiredKvar * 0.5 && requiredKvar > 10) {
     messages.push(`Selected bank (${selectedBankKvar} kVAR) is significantly larger than needed (${requiredKvar.toFixed(1)} kVAR). Consider a smaller standard size.`)
   }
-  if (input.phases === 3 && input.voltage && input.voltage > 0) {
-    // Current calculation for 3-phase
-    const I1 = (powerKw * 1000) / (Math.sqrt(3) * input.voltage * pf1)
-    const I2 = (powerKw * 1000) / (Math.sqrt(3) * input.voltage * actualCorrectedPF)
-    const reductionPct = ((I1 - I2) / I1) * 100
 
-    // Build result with current reduction
-    const result: PFCResult = {
-      multiplier,
-      requiredKvar,
-      selectedBankKvar,
-      actualCorrectedPF: Math.min(actualCorrectedPF, 1.0),
-      reactivePowerBefore: Q1,
-      apparentPowerBefore: S1,
-      reactivePowerAfter: Q2,
-      apparentPowerAfter: S2,
-      currentReductionPct: reductionPct,
-      messages,
-    }
-    return result
+  let currentReductionPct: number | undefined
+  if ((input.voltage ?? 0) > 0) {
+    const kPhase = input.phases === 1 ? 1 : Math.sqrt(3)
+    const I1 = (powerKw * 1000) / (kPhase * input.voltage! * pf1)
+    const I2 = (powerKw * 1000) / (kPhase * input.voltage! * actualCorrectedPF)
+    currentReductionPct = ((I1 - I2) / I1) * 100
   }
 
   return {
+    isReady: currentPF >= 0.4,
     multiplier,
     requiredKvar,
     selectedBankKvar,
-    actualCorrectedPF: Math.min(actualCorrectedPF, 1.0),
+    actualCorrectedPF,
     reactivePowerBefore: Q1,
     apparentPowerBefore: S1,
     reactivePowerAfter: Q2,
     apparentPowerAfter: S2,
+    ...(currentReductionPct !== undefined ? { currentReductionPct } : {}),
     messages,
   }
 }

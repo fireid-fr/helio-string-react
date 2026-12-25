@@ -83,6 +83,8 @@ export interface MpptResult {
   strings: number      // parallel strings for this MPPT
   vmpString: number
   vocString: number
+  vocColdString: number
+  vmpColdString: number
   imp: number
   isc: number
   powerKw: number
