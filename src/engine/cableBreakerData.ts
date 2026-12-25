@@ -46,6 +46,26 @@ export const mvCableRatings: CableRatingRow[] = [
   { size: 400,  cuAir: 680, cuBuried: 730, alAir: 520, alBuried: 565 },
 ]
 
+// ===== PV DC Cables (1000/1500V DC) — 90°C XLPE (EN 50618 / H1Z2Z2-K) @ 30°C =====
+// Terminal-safe base ampacity for tinned Cu (2.5–300 mm²) and Al DC feeder (≥ 16 mm²)
+export const pvDcCableRatings: CableRatingRow[] = [
+  { size: 2.5,  cuAir: 33,  cuBuried: 41,  alAir: 0,   alBuried: 0 },
+  { size: 4,    cuAir: 44,  cuBuried: 54,  alAir: 0,   alBuried: 0 },
+  { size: 6,    cuAir: 57,  cuBuried: 69,  alAir: 0,   alBuried: 0 },
+  { size: 10,   cuAir: 79,  cuBuried: 93,  alAir: 0,   alBuried: 0 },
+  { size: 16,   cuAir: 105, cuBuried: 122, alAir: 81,  alBuried: 95 },
+  { size: 25,   cuAir: 140, cuBuried: 158, alAir: 108, alBuried: 122 },
+  { size: 35,   cuAir: 174, cuBuried: 192, alAir: 135, alBuried: 149 },
+  { size: 50,   cuAir: 211, cuBuried: 230, alAir: 164, alBuried: 179 },
+  { size: 70,   cuAir: 269, cuBuried: 285, alAir: 209, alBuried: 222 },
+  { size: 95,   cuAir: 326, cuBuried: 342, alAir: 253, alBuried: 266 },
+  { size: 120,  cuAir: 378, cuBuried: 392, alAir: 294, alBuried: 305 },
+  { size: 150,  cuAir: 434, cuBuried: 445, alAir: 337, alBuried: 347 },
+  { size: 185,  cuAir: 497, cuBuried: 505, alAir: 386, alBuried: 393 },
+  { size: 240,  cuAir: 586, cuBuried: 590, alAir: 455, alBuried: 460 },
+  { size: 300,  cuAir: 673, cuBuried: 675, alAir: 523, alBuried: 525 },
+]
+
 // ===== Cable Brands =====
 export const cableBrands = [
   { id: 'jembo',   name: 'Jembo',   desc: 'PT Jembo Cable Company Tbk' },
@@ -59,6 +79,17 @@ export const standardBreakerSizes: number[] = [
   1, 2, 3, 4, 6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125,
   160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600,
   2000, 2500, 3200, 4000, 5000, 6300,
+]
+
+// ===== DC Fuse & DC MCCB Sizes (IEC 60269-6 gPV / IEC 60947-2) =====
+export const dcFuseAndBreakerSizes: number[] = [
+  6, 10, 12, 15, 16, 20, 25, 30, 32, 40, 50, 63, 80, 100, 125, 160,
+  200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600,
+]
+
+// ===== MV Protection Ratings (HRC Fuse / VCB Trip, IEC 60282 / IEC 62271) =====
+export const mvProtectionRatings: number[] = [
+  6.3, 10, 16, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 630, 1250,
 ]
 
 // ===== Standard Transformer Sizes (IEC / PLN) =====
@@ -128,12 +159,17 @@ function getReactance(size: number, isMv: boolean): number {
   return 0.065
 }
 
-/** Get the closest-matching resistance from the table */
+/** Get the closest-matching resistance from the table (scales Al below 10 mm² safely) */
 export function getResistance(size: number, conductor: 'cu' | 'al'): number {
+  const safeSize = Number.isFinite(size) && size > 0 ? size : 1.5
+  if (conductor === 'al' && safeSize < 10) {
+    // Aluminium conductors < 10 mm² are non-standard/unavailable; scale inversely for finite diagnostics
+    return R20_AL[10] * (10 / safeSize)
+  }
   const table = conductor === 'cu' ? R20_CU : R20_AL
   const sizes = Object.keys(table).map(Number).sort((a, b) => a - b)
   const closest = sizes.reduce((prev, curr) =>
-    Math.abs(curr - size) < Math.abs(prev - size) ? curr : prev
+    Math.abs(curr - safeSize) < Math.abs(prev - safeSize) ? curr : prev
   )
   return table[closest]
 }
