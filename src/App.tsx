@@ -420,20 +420,29 @@ export default function App() {
   const [trayPrefill, setTrayPrefill] = useState<CableTrayPrefill | undefined>(undefined)
   const handoffSeq = useRef(0)
 
+  const navigateTo = (nextPage: AppPage) => {
+    setCablePrefill(undefined)
+    setTrayPrefill(undefined)
+    setPage(nextPage)
+  }
+
   const handleSizeAcCable = (config: AppConfig, result: CalculationResult) => {
     handoffSeq.current += 1
+    setTrayPrefill(undefined)
     setCablePrefill(buildAcCablePrefill(config, result, handoffSeq.current))
     setPage('cable-breaker')
   }
 
   const handleSizeDcCable = (config: AppConfig, result: CalculationResult) => {
     handoffSeq.current += 1
+    setTrayPrefill(undefined)
     setCablePrefill(buildDcCablePrefill(config, result, handoffSeq.current))
     setPage('cable-breaker')
   }
 
   const handleSizeDcTray = (config: AppConfig, result: CalculationResult) => {
     handoffSeq.current += 1
+    setCablePrefill(undefined)
     setTrayPrefill(buildDcTrayPrefill(config, result, handoffSeq.current))
     setPage('cable-tray')
   }
@@ -442,7 +451,7 @@ export default function App() {
     <div className="app-shell">
       <nav className="main-nav">
         <div className="main-nav-inner">
-          <div className="main-nav-brand" style={{ cursor: 'pointer' }} onClick={() => setPage('home')}>
+          <div className="main-nav-brand" style={{ cursor: 'pointer' }} onClick={() => navigateTo('home')}>
             <span className="main-nav-logo">☀️</span>
             <span className="main-nav-name">HelioString</span>
           </div>
@@ -451,7 +460,7 @@ export default function App() {
               <button
                 key={tab.id}
                 className={`main-nav-tab ${page === tab.id ? 'active' : ''}`}
-                onClick={() => setPage(tab.id)}
+                onClick={() => navigateTo(tab.id)}
               >
                 <span>{tab.icon}</span>
                 <span>{tab.label}</span>
@@ -461,7 +470,7 @@ export default function App() {
         </div>
       </nav>
       {page === 'home' ? (
-        <LandingPage onNavigate={(id) => setPage(id as AppPage)} />
+        <LandingPage onNavigate={(id) => navigateTo(id as AppPage)} />
       ) : page === 'string-calc' ? (
         <AppProvider>
           <AppContent
@@ -483,7 +492,7 @@ export default function App() {
       ) : page === 'pdc-verify' ? (
         <PdcVerifyPage />
       ) : (
-        <LandingPage onNavigate={(id) => setPage(id as AppPage)} />
+        <LandingPage onNavigate={(id) => navigateTo(id as AppPage)} />
       )}
     </div>
   )
