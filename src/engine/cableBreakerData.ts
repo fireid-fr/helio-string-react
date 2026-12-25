@@ -46,24 +46,44 @@ export const mvCableRatings: CableRatingRow[] = [
   { size: 400,  cuAir: 680, cuBuried: 730, alAir: 520, alBuried: 565 },
 ]
 
-// ===== PV DC Cables (1000/1500V DC) — 90°C XLPE (EN 50618 / H1Z2Z2-K) @ 30°C =====
-// Terminal-safe base ampacity for tinned Cu (2.5–300 mm²) and Al DC feeder (≥ 16 mm²)
+// ===== LV Cables (0.6/1kV) — XLPE Insulated (N2XY, 90°C), IEC 60502-1 / PUIL =====
+export const lvXlpeCableRatings: CableRatingRow[] = [
+  { size: 1.5,  cuAir: 23,  cuBuried: 31,  alAir: 0,   alBuried: 0 },
+  { size: 2.5,  cuAir: 31,  cuBuried: 41,  alAir: 0,   alBuried: 0 },
+  { size: 4,    cuAir: 42,  cuBuried: 54,  alAir: 0,   alBuried: 0 },
+  { size: 6,    cuAir: 54,  cuBuried: 68,  alAir: 0,   alBuried: 0 },
+  { size: 10,   cuAir: 75,  cuBuried: 92,  alAir: 58,  alBuried: 71 },
+  { size: 16,   cuAir: 100, cuBuried: 121, alAir: 77,  alBuried: 93 },
+  { size: 25,   cuAir: 133, cuBuried: 158, alAir: 102, alBuried: 121 },
+  { size: 35,   cuAir: 162, cuBuried: 192, alAir: 125, alBuried: 147 },
+  { size: 50,   cuAir: 197, cuBuried: 230, alAir: 151, alBuried: 177 },
+  { size: 70,   cuAir: 250, cuBuried: 285, alAir: 192, alBuried: 220 },
+  { size: 95,   cuAir: 308, cuBuried: 342, alAir: 236, alBuried: 263 },
+  { size: 120,  cuAir: 359, cuBuried: 392, alAir: 275, alBuried: 302 },
+  { size: 150,  cuAir: 412, cuBuried: 445, alAir: 316, alBuried: 343 },
+  { size: 185,  cuAir: 475, cuBuried: 505, alAir: 364, alBuried: 389 },
+  { size: 240,  cuAir: 564, cuBuried: 590, alAir: 432, alBuried: 454 },
+  { size: 300,  cuAir: 649, cuBuried: 675, alAir: 497, alBuried: 520 },
+  { size: 400,  cuAir: 750, cuBuried: 775, alAir: 575, alBuried: 596 },
+]
+
+// ===== PV DC Cables (1000/1500V DC) — EN 50618 (H1Z2Z2-K) Table A.3 (Cu) & XLPE 90°C (Al) =====
 export const pvDcCableRatings: CableRatingRow[] = [
-  { size: 2.5,  cuAir: 33,  cuBuried: 41,  alAir: 0,   alBuried: 0 },
-  { size: 4,    cuAir: 44,  cuBuried: 54,  alAir: 0,   alBuried: 0 },
-  { size: 6,    cuAir: 57,  cuBuried: 69,  alAir: 0,   alBuried: 0 },
-  { size: 10,   cuAir: 79,  cuBuried: 93,  alAir: 0,   alBuried: 0 },
-  { size: 16,   cuAir: 105, cuBuried: 122, alAir: 81,  alBuried: 95 },
-  { size: 25,   cuAir: 140, cuBuried: 158, alAir: 108, alBuried: 122 },
-  { size: 35,   cuAir: 174, cuBuried: 192, alAir: 135, alBuried: 149 },
-  { size: 50,   cuAir: 211, cuBuried: 230, alAir: 164, alBuried: 179 },
-  { size: 70,   cuAir: 269, cuBuried: 285, alAir: 209, alBuried: 222 },
-  { size: 95,   cuAir: 326, cuBuried: 342, alAir: 253, alBuried: 266 },
-  { size: 120,  cuAir: 378, cuBuried: 392, alAir: 294, alBuried: 305 },
-  { size: 150,  cuAir: 434, cuBuried: 445, alAir: 337, alBuried: 347 },
-  { size: 185,  cuAir: 497, cuBuried: 505, alAir: 386, alBuried: 393 },
-  { size: 240,  cuAir: 586, cuBuried: 590, alAir: 455, alBuried: 460 },
-  { size: 300,  cuAir: 673, cuBuried: 675, alAir: 523, alBuried: 525 },
+  { size: 2.5,  cuAir: 41,  cuBuried: 41,  alAir: 0,   alBuried: 0 },
+  { size: 4,    cuAir: 55,  cuBuried: 55,  alAir: 0,   alBuried: 0 },
+  { size: 6,    cuAir: 70,  cuBuried: 70,  alAir: 0,   alBuried: 0 },
+  { size: 10,   cuAir: 98,  cuBuried: 98,  alAir: 0,   alBuried: 0 },
+  { size: 16,   cuAir: 132, cuBuried: 132, alAir: 81,  alBuried: 95 },
+  { size: 25,   cuAir: 176, cuBuried: 176, alAir: 108, alBuried: 122 },
+  { size: 35,   cuAir: 218, cuBuried: 218, alAir: 135, alBuried: 149 },
+  { size: 50,   cuAir: 276, cuBuried: 276, alAir: 164, alBuried: 179 },
+  { size: 70,   cuAir: 347, cuBuried: 347, alAir: 209, alBuried: 222 },
+  { size: 95,   cuAir: 416, cuBuried: 416, alAir: 253, alBuried: 266 },
+  { size: 120,  cuAir: 488, cuBuried: 488, alAir: 294, alBuried: 305 },
+  { size: 150,  cuAir: 566, cuBuried: 566, alAir: 337, alBuried: 347 },
+  { size: 185,  cuAir: 644, cuBuried: 644, alAir: 386, alBuried: 393 },
+  { size: 240,  cuAir: 775, cuBuried: 775, alAir: 455, alBuried: 460 },
+  { size: 300,  cuAir: 898, cuBuried: 898, alAir: 523, alBuried: 525 },
 ]
 
 // ===== Cable Brands =====
@@ -208,11 +228,22 @@ export function getCableOperatingTemp(isMv: boolean): number {
   return isMv ? 90 : 70 // XLPE: 90°C, PVC: 70°C
 }
 
-/** Get temperature derating factor from table */
-export function getTempDeratingFactor(temp: number, isMv: boolean): number {
-  const table = isMv ? tempDeratingXLPE : tempDeratingPVC
+/** Get temperature derating factor from table (IEC 60364-5-52 @ 30°C reference) */
+export function getTempDeratingFactor(temp: number, isXlpe: boolean): number {
+  const table = isXlpe ? tempDeratingXLPE : tempDeratingPVC
   // Find closest entry
   return table.reduce((prev, curr) =>
     Math.abs(curr.temp - temp) < Math.abs(prev.temp - temp) ? curr : prev
   ).factor
+}
+
+/**
+ * EN 50618 Table A.4 temperature derating for H1Z2Z2-K PV copper cables.
+ * Base datasheet ratings (55A for 4mm², 70A for 6mm², etc.) are already rated at 60°C ambient;
+ * capped at 1.00 for ≤ 60°C so terminal 90°C limits are respected without double-derating from 30°C.
+ */
+export function getEn50618TempDeratingFactor(temp: number): number {
+  if (temp <= 60) return 1.00
+  if (temp <= 65) return 0.91
+  return 0.82
 }

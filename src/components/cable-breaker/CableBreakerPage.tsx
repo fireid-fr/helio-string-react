@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import '../../styles/cable-breaker.css'
 import {
   CompleteCableBreakerInput,
   CableBreakerPrefill,
   SystemMode,
   VoltageOption,
+  LvInsulationType,
   PhaseCount,
   BreakerLoadType,
   DcInputMode,
@@ -55,6 +56,16 @@ const PHASE_OPTIONS: ToggleOpt<'3' | '1'>[] = [
 const BREAKER_LOAD_OPTIONS: ToggleOpt<BreakerLoadType>[] = [
   { id: 'continuous_pv', label: '1.25× PV / Continuous' },
   { id: 'general', label: '1.0× General Load' },
+]
+
+const LV_INSULATION_OPTIONS: ToggleOpt<LvInsulationType>[] = [
+  { id: 'xlpe', label: 'XLPE 90°C (N2XY)' },
+  { id: 'pvc', label: 'PVC 70°C (NYY)' },
+]
+
+const SIZING_BASIS_OPTIONS: ToggleOpt<'kha' | 'vdrop'>[] = [
+  { id: 'kha', label: 'Murni KHA Arus' },
+  { id: 'vdrop', label: 'KHA + Batas V-Drop' },
 ]
 
 const DC_INPUT_OPTIONS: ToggleOpt<DcInputMode>[] = [
@@ -255,6 +266,8 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
   )
   const [drafts, setDrafts] = useState<Partial<Record<DraftField, string>>>({})
   const [showDetails, setShowDetails] = useState(false)
+  const [appliedStamp, setAppliedStamp] = useState<number>(0)
+  const resultPanelRef = useRef<HTMLElement | null>(null)
 
   // Apply incoming prefill whenever its sequence increments (render-time prop sync)
   if (prefill && prefill.seq !== lastPrefillSeq) {
@@ -286,6 +299,13 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
     })
   }
 
+  const parseDraftNum = (raw: string): number | null => {
+    const normalized = raw.trim().replace(',', '.')
+    if (normalized === '') return 0
+    const parsed = parseFloat(normalized)
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null
+  }
+
   const handleNumericDraftChange = (
     field: DraftField,
     raw: string,
@@ -293,13 +313,67 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
     scale = 1,
   ) => {
     setDrafts(prev => ({ ...prev, [field]: raw }))
-    if (raw.trim() === '') {
-      onCommit(0)
-      return
-    }
-    const parsed = parseFloat(raw)
-    if (Number.isFinite(parsed) && parsed >= 0) {
+    const parsed = parseDraftNum(raw)
+    if (parsed !== null) {
       onCommit(Math.round(parsed * scale * 1000) / 1000)
+    }
+  }
+
+  const handleApplyOk = (e: React.FormEvent) => {
+    e.preventDefault()
+    setInput(prev => {
+      const next = { ...prev }
+      const currIsMv = next.systemMode !== 'dc' && next.voltageOption === 'mv'
+
+      if (drafts.acVoltage !== undefined) {
+        const p = parseDraftNum(drafts.acVoltage)
+        if (p !== null && p > 0) {
+          next.acVoltageV = Math.round(p * (currIsMv ? 1000 : 1) * 1000) / 1000
+        }
+      }
+      if (next.systemMode !== 'dc') {
+        const minV = currIsMv ? 1000 : 100
+        const maxV = currIsMv ? 150000 : 1500
+        if (next.acVoltageV > 0) {
+          next.acVoltageV = Math.max(minV, Math.min(next.acVoltageV, maxV))
+        }
+      }
+
+      if (drafts.dcVoltage !== undefined) {
+        const p = parseDraftNum(drafts.dcVoltage)
+        if (p !== null && p > 0) {
+          next.dcVoltageV = Math.round(p * 1000) / 1000
+        }
+      }
+      if (next.systemMode === 'dc' && next.dcVoltageV > 0) {
+        next.dcVoltageV = Math.max(12, Math.min(next.dcVoltageV, 2000))
+      }
+
+      if (drafts.powerKw !== undefined) {
+        const p = parseDraftNum(drafts.powerKw)
+        if (p !== null) next.powerKw = p
+      }
+      if (drafts.stringIsc !== undefined) {
+        const p = parseDraftNum(drafts.stringIsc)
+        if (p !== null) next.stringIsc = p
+      }
+      if (drafts.stringCount !== undefined) {
+        const p = parseDraftNum(drafts.stringCount)
+        if (p !== null) next.stringCount = Math.max(1, Math.round(p))
+      }
+      if (drafts.cableLength !== undefined) {
+        const p = parseDraftNum(drafts.cableLength)
+        if (p !== null) next.cableLength = p
+      }
+      return next
+    })
+    setDrafts({})
+    setAppliedStamp(s => s + 1)
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
+    }
+    if (typeof window !== 'undefined' && window.innerWidth < 960) {
+      resultPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
 
@@ -479,7 +553,7 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
       <div className="cb-main-layout">
 
         {/* -------- LEFT: Input Panel -------- */}
-        <aside className="cb-input-panel">
+        <form className="cb-input-panel" onSubmit={handleApplyOk} noValidate>
           <h3 className="cb-panel-title">Input Parameters</h3>
 
           {/* System Mode Switch */}
@@ -620,6 +694,16 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
                   />
                 )}
               </InputRow>
+
+              {!isMv && (
+                <InputRow label="Isolasi Kabel LV">
+                  <ToggleGroup<LvInsulationType>
+                    options={LV_INSULATION_OPTIONS}
+                    value={input.lvInsulation}
+                    onChange={v => set('lvInsulation', v)}
+                  />
+                </InputRow>
+              )}
             </>
           ) : (
             /* -------- DC PV SYSTEM INPUTS -------- */
@@ -793,9 +877,56 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
             </>
           )}
 
+          <InputRow label="Length (one-way)">
+            <div className="cb-inline-group">
+              <input
+                type="number"
+                min={0}
+                max={5000}
+                step={1}
+                value={
+                  drafts.cableLength !== undefined
+                    ? drafts.cableLength
+                    : input.cableLength > 0
+                      ? input.cableLength
+                      : ''
+                }
+                placeholder="Opsional (m) untuk V-drop"
+                onChange={e =>
+                  handleNumericDraftChange('cableLength', e.target.value, val =>
+                    set('cableLength', val),
+                  )
+                }
+                onBlur={() => clearDraft('cableLength')}
+                className="cb-input cb-input-md"
+              />
+              <span className="cb-unit">m</span>
+            </div>
+          </InputRow>
+
+          {/* Explicit OK / Apply Button */}
+          <div className="cb-apply-row">
+            <button type="submit" className="cb-apply-btn">
+              ✓ OK — Hitung Kabel &amp; Breaker
+            </button>
+            {appliedStamp > 0 && result.isReady && (
+              <span key={appliedStamp} className="cb-apply-feedback">
+                ✓ Nilai diterapkan
+              </span>
+            )}
+          </div>
+
           <hr className="cb-divider" />
 
           {/* -------- COMMON CABLE & ENVIRONMENT -------- */}
+          <InputRow label="Basis Rekomendasi Kabel">
+            <ToggleGroup<'kha' | 'vdrop'>
+              options={SIZING_BASIS_OPTIONS}
+              value={input.autoUpsizeVdrop ? 'vdrop' : 'kha'}
+              onChange={v => set('autoUpsizeVdrop', v === 'vdrop')}
+            />
+          </InputRow>
+
           <InputRow label="Cable Size">
             <select
               value={String(input.cableSizeOverride)}
@@ -805,7 +936,11 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
               }}
               className="cb-select"
             >
-              <option value="auto">Auto (Recommended — Vdrop + KHA)</option>
+              <option value="auto">
+                {input.autoUpsizeVdrop
+                  ? 'Auto (KHA + Batas V-Drop)'
+                  : 'Auto (Murni KHA Arus — PUIL)'}
+              </option>
               {isManualOverrideUnknown && (
                 <option value={String(input.cableSizeOverride)}>
                   {input.cableSizeOverride} mm² (Unavailable for {input.conductor.toUpperCase()})
@@ -861,33 +996,6 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
             />
           </InputRow>
 
-          <InputRow label="Length (one-way)">
-            <div className="cb-inline-group">
-              <input
-                type="number"
-                min={0}
-                max={5000}
-                step={1}
-                value={
-                  drafts.cableLength !== undefined
-                    ? drafts.cableLength
-                    : input.cableLength > 0
-                      ? input.cableLength
-                      : ''
-                }
-                placeholder="0"
-                onChange={e =>
-                  handleNumericDraftChange('cableLength', e.target.value, val =>
-                    set('cableLength', val),
-                  )
-                }
-                onBlur={() => clearDraft('cableLength')}
-                className="cb-input cb-input-md"
-              />
-              <span className="cb-unit">m</span>
-            </div>
-          </InputRow>
-
           <InputRow label="Instalasi">
             <select
               value={input.installMethod}
@@ -916,10 +1024,10 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
               <span className="cb-range-value">{input.ambientTemp}°C</span>
             </div>
           </InputRow>
-        </aside>
+        </form>
 
         {/* -------- RIGHT: Results Panel -------- */}
-        <main className="cb-result-panel">
+        <main className="cb-result-panel" ref={resultPanelRef}>
           {!result.isReady ? (
             <>
               <div className="cb-summary-grid">
@@ -960,7 +1068,10 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
           ) : (
             <>
               {/* Summary Cards */}
-              <div className="cb-summary-grid">
+              <div
+                key={`summary-${appliedStamp}`}
+                className={`cb-summary-grid ${appliedStamp > 0 ? 'cb-summary-applied' : ''}`}
+              >
                 <div className={`cb-summary-card cb-card-${stClass(result.overallStatus)}`}>
                   <div className="cb-card-label">Design Current (I<sub>n</sub>)</div>
                   <div className="cb-card-value">
@@ -986,7 +1097,7 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
                           ? '↑ Breaker Coord (Iz ≥ In)'
                           : result.upsizedReason === 'manual'
                             ? '✎ Manual Override'
-                            : '✓ KHA Optimal'}
+                            : '✓ Sesuai KHA Arus'}
                     </div>
                   )}
                 </div>
@@ -998,17 +1109,28 @@ export default function CableBreakerPage({ prefill }: { prefill?: CableBreakerPr
                 >
                   <div className="cb-card-label">Voltage Drop &amp; Loss</div>
                   <div className="cb-card-value">
-                    {nf(result.voltageDropPercent, 2)} <span className="cb-card-unit">%</span>
+                    {input.cableLength > 0 ? (
+                      <>
+                        {nf(result.voltageDropPercent, 2)} <span className="cb-card-unit">%</span>
+                      </>
+                    ) : (
+                      '—'
+                    )}
                   </div>
                   <div className="cb-card-sub">
-                    {nf(result.voltageDrop, 2)} V · Loss {formatPowerLoss(result.powerLossW)} (
-                    {nf(result.powerLossPct, 2)}%)
+                    {input.cableLength > 0
+                      ? `${nf(result.voltageDrop, 2)} V · Loss ${formatPowerLoss(result.powerLossW)} (${nf(result.powerLossPct, 2)}%)`
+                      : 'Isi panjang kabel (m) untuk ΔV'}
                   </div>
                 </div>
 
                 <div
                   className={`cb-summary-card cb-card-${
-                    !isMv && result.recommendedBreaker > result.cableTotalAmpacity ? 'warning' : 'ok'
+                    !isMv &&
+                    result.recommendedBreaker > result.cableTotalAmpacity &&
+                    result.recommendedBreaker < 100
+                      ? 'warning'
+                      : 'ok'
                   }`}
                 >
                   <div className="cb-card-label">Recommended Protection</div>

@@ -23,13 +23,13 @@ test('AC 3-phase manual V_LL (400V and 800V) uses I = P / (sqrt(3) * V_LL * cosP
   assert.equal(r400.isReady, true)
   assert.ok(Math.abs(r400.designCurrent - 151.93) < 0.1)
   assert.equal(r400.recommendedBreaker, 200) // 151.93 * 1.25 = 189.9A -> 200A
-  assert.ok(r400.cableTotalAmpacity >= r400.recommendedBreaker) // Iz >= In coordination
+  assert.ok(r400.cableTotalAmpacity >= r400.designCurrentSF) // Sized strictly to KHA >= In * SF
   assert.equal(r400.currentFormulaText, 'I = P / (√3 · V_LL · cosφ)')
   assert.match(r400.protectionDeviceLabel, /400\s*V AC/)
   assert.ok(r400.powerLossW > 0)
   assert.ok(r400.powerLossPct > 0)
 
-  // Same 100 kW with general load breaker (1.0x) -> 160A breaker
+  // Same 100 kW with general load breaker (1.0x) -> 160A breaker, while cable KHA still uses PUIL 1.25x SF
   const r400Gen = calculateCableBreaker({
     ...base,
     systemMode: 'ac',
@@ -43,6 +43,7 @@ test('AC 3-phase manual V_LL (400V and 800V) uses I = P / (sqrt(3) * V_LL * cosP
   })
   assert.equal(r400Gen.recommendedBreaker, 160)
   assert.equal(r400Gen.breakerFactorUsed, 1.0)
+  assert.equal(r400Gen.safetyFactorUsed, 1.25)
 
   // Utility string inverter 300 kW @ 800V L-L, cosPhi 0.99
   const r800 = calculateCableBreaker({
@@ -130,8 +131,8 @@ test('DC PV String mode applies 1.56x Isc, >=4 mm2 auto floor, auto-upsizes long
   assert.equal(shortDc.recommendedBreaker, 25) // 13.9 * 1.56 = 21.68A -> 25A gPV
   assert.match(shortDc.protectionDeviceLabel, /1500\s*V DC/)
 
-  // Long 180m run at 2.0% max Vdrop target -> auto-upsizes above 4 mm2 so Vdrop <= 2.0%
-  const longDc = calculateCableBreaker({
+  // Long 180m run: default autoUpsizeVdrop=false sizes strictly by current KHA (no silent Vdrop inflation)
+  const longDcKhaOnly = calculateCableBreaker({
     ...base,
     systemMode: 'dc',
     dcInputMode: 'isc',
@@ -143,9 +144,101 @@ test('DC PV String mode applies 1.56x Isc, >=4 mm2 auto floor, auto-upsizes long
     cableLength: 180,
     maxVdropTarget: 2.0,
   })
-  assert.ok(longDc.selectedCableSize > 6)
-  assert.ok(longDc.voltageDropPercent <= 2.0)
-  assert.equal(longDc.upsizedReason, 'vdrop')
+  assert.equal(longDcKhaOnly.selectedCableSize, 4) // 28.4 * 1.56 = 44.3A <= 4mm2 EN 50618 (55 * 0.95 = 52.25A)
+  assert.equal(longDcKhaOnly.upsizedReason, 'ampacity')
+  assert.ok(longDcKhaOnly.voltageDropPercent > 2.0)
+
+  // Same 180m run with autoUpsizeVdrop=true -> auto-upsizes so Vdrop <= 2.0%
+  const longDcUpsized = calculateCableBreaker({
+    ...base,
+    systemMode: 'dc',
+    dcInputMode: 'isc',
+    dcVoltageV: 650,
+    dcVocClass: 1500,
+    stringIsc: 14.2,
+    stringCount: 2,
+    dcSafetyMode: 'pv_156',
+    cableLength: 180,
+    maxVdropTarget: 2.0,
+    autoUpsizeVdrop: true,
+  })
+  assert.ok(longDcUpsized.selectedCableSize > 6)
+  assert.ok(longDcUpsized.voltageDropPercent <= 2.0)
+  assert.equal(longDcUpsized.upsizedReason, 'vdrop')
+})
+
+test('Pure KHA sizing avoids breaker-frame double-jump, supports LV XLPE (N2XY) vs PVC (NYY), and calculates immediately when cableLength is 0', () => {
+  const base = createDefaultCableBreakerInput()
+
+  // 50 kW @ 400V 3p, cosPhi 0.85, Tray 35C -> In = 84.9A, In*1.25 = 106.13A
+  // PVC (NYY): 35 mm2 (130 * 0.94 * 0.95 = 116.1A >= 106.13A) — NOT jumped to 50 mm2 for 125A breaker!
+  const pvc50 = calculateCableBreaker({
+    ...base,
+    systemMode: 'ac',
+    voltageOption: 'lv',
+    lvInsulation: 'pvc',
+    phases: 3,
+    acVoltageV: 400,
+    powerKw: 50,
+    cosPhi: 0.85,
+    installMethod: 'tray',
+    ambientTemp: 35,
+    cableLength: 50,
+  })
+  assert.equal(pvc50.selectedCableSize, 35)
+
+  // XLPE (N2XY): 25 mm2 (133 * 0.96 * 0.95 = 121.3A >= 106.13A)
+  const xlpe50 = calculateCableBreaker({
+    ...base,
+    systemMode: 'ac',
+    voltageOption: 'lv',
+    lvInsulation: 'xlpe',
+    phases: 3,
+    acVoltageV: 400,
+    powerKw: 50,
+    cosPhi: 0.85,
+    installMethod: 'tray',
+    ambientTemp: 35,
+    cableLength: 50,
+  })
+  assert.equal(xlpe50.selectedCableSize, 25)
+
+  // 115 kW @ 400V 3p, cosPhi 0.95, Tray 35C -> In = 174.72A, In*1.25 = 218.41A (Breaker 250A)
+  // XLPE (N2XY): 70 mm2 (250 * 0.96 * 0.95 = 228.0A >= 218.41A); PVC (NYY): 95 mm2 (218.78A >= 218.41A)
+  const xlpe115 = calculateCableBreaker({
+    ...base,
+    systemMode: 'ac',
+    voltageOption: 'lv',
+    lvInsulation: 'xlpe',
+    phases: 3,
+    acVoltageV: 400,
+    powerKw: 115,
+    cosPhi: 0.95,
+    installMethod: 'tray',
+    ambientTemp: 35,
+    cableLength: 30,
+  })
+  assert.equal(xlpe115.selectedCableSize, 70)
+
+  const pvc115 = calculateCableBreaker({ ...xlpe115, ...base, lvInsulation: 'pvc', powerKw: 115, cosPhi: 0.95, cableLength: 30 })
+  assert.equal(pvc115.selectedCableSize, 95)
+
+  // Entering Power + Voltage with cableLength = 0 still computes current, cable & breaker immediately!
+  const noLengthYet = calculateCableBreaker({
+    ...base,
+    systemMode: 'ac',
+    voltageOption: 'lv',
+    phases: 3,
+    acVoltageV: 400,
+    powerKw: 50,
+    cosPhi: 0.85,
+    cableLength: 0,
+  })
+  assert.equal(noLengthYet.isReady, true)
+  assert.ok(noLengthYet.designCurrent > 80)
+  assert.ok(noLengthYet.selectedCableSize > 0)
+  assert.ok(noLengthYet.recommendedBreaker > 0)
+  assert.equal(noLengthYet.voltageDrop, 0)
 })
 
 test('DC Power input mode uses I = P_dc / V_mp and feeder_125 safety factor', () => {

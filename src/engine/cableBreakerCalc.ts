@@ -4,6 +4,7 @@
 import {
   CableRatingRow,
   lvCableRatings,
+  lvXlpeCableRatings,
   mvCableRatings,
   pvDcCableRatings,
   standardBreakerSizes,
@@ -16,12 +17,14 @@ import {
   getCableReactance,
   getCableOperatingTemp,
   getTempDeratingFactor,
+  getEn50618TempDeratingFactor,
   CableBrandId,
 } from './cableBreakerData'
 
 // ===== Types =====
 
 export type VoltageOption = 'lv' | 'mv'
+export type LvInsulationType = 'xlpe' | 'pvc'
 export type PhaseCount = 1 | 3
 export type ConductorType = 'cu' | 'al'
 export type InstallMethod = 'air' | 'tray' | 'conduit' | 'buried'
@@ -36,6 +39,7 @@ export interface CableBreakerInput {
   systemMode?: SystemMode
   // AC parameters
   voltageOption: VoltageOption
+  lvInsulation?: LvInsulationType   // 'xlpe' (N2XY 90°C) | 'pvc' (NYY 70°C)
   acVoltageV?: number
   lvVoltage?: number                // Legacy alias fallback if acVoltageV omitted
   powerKw: number
@@ -56,6 +60,7 @@ export interface CableBreakerInput {
   installMethod: InstallMethod
   ambientTemp: number
   maxVdropTarget?: number
+  autoUpsizeVdrop?: boolean         // false (default: Murni KHA Arus) | true (KHA + Auto V-Drop)
   cableSizeOverride?: 'auto' | number
 }
 
@@ -134,6 +139,7 @@ export function createDefaultCableBreakerInput(): CompleteCableBreakerInput {
   return {
     systemMode: 'ac',
     voltageOption: 'lv',
+    lvInsulation: 'xlpe',
     acVoltageV: 400,
     powerKw: 0,
     cosPhi: 0.95,
@@ -151,6 +157,7 @@ export function createDefaultCableBreakerInput(): CompleteCableBreakerInput {
     installMethod: 'tray',
     ambientTemp: 35,
     maxVdropTarget: 3.0,
+    autoUpsizeVdrop: false,
     cableSizeOverride: 'auto',
   }
 }
@@ -199,8 +206,10 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
 
   const systemMode: SystemMode = rawInput.systemMode === 'dc' ? 'dc' : 'ac'
   const voltageOption: VoltageOption = rawInput.voltageOption === 'mv' ? 'mv' : 'lv'
+  const lvInsulation: LvInsulationType = rawInput.lvInsulation === 'pvc' ? 'pvc' : 'xlpe'
   const phases: PhaseCount = rawInput.phases === 1 ? 1 : 3
   const breakerLoadType: BreakerLoadType = rawInput.breakerLoadType === 'general' ? 'general' : 'continuous_pv'
+  const autoUpsizeVdrop: boolean = rawInput.autoUpsizeVdrop === true
 
   const dcInputMode: DcInputMode = rawInput.dcInputMode === 'power' ? 'power' : 'isc'
   const dcVocClass: 1000 | 1500 = rawInput.dcVocClass === 1000 ? 1000 : 1500
@@ -288,21 +297,28 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
   if (!Number.isFinite(designCurrent) || designCurrent < 0) designCurrent = 0
 
   // --- 3. Select cable rating table, thermal/derating params & available sizes ---
+  const isLvXlpe = !isDc && !isMv && lvInsulation === 'xlpe'
   const ratings: CableRatingRow[] = isDc
     ? pvDcCableRatings
     : isMv
       ? mvCableRatings
-      : lvCableRatings
+      : isLvXlpe
+        ? lvXlpeCableRatings
+        : lvCableRatings
 
   const cableType = isDc
-    ? `EN 50618 / XLPE ${dcVocClass}V DC`
+    ? (conductor === 'cu' ? `EN 50618 H1Z2Z2-K ${dcVocClass}V DC` : `XLPE ${dcVocClass}V DC`)
     : isMv
       ? `XLPE ${formatVoltageKv(voltage > 0 ? voltage : 20000)}kV`
-      : 'PVC 0.6/1kV'
+      : isLvXlpe
+        ? 'XLPE 0.6/1kV (N2XY)'
+        : 'PVC 0.6/1kV (NYY)'
 
-  const isXlpe = isDc || isMv
-  const opTemp = isDc ? 90 : getCableOperatingTemp(isMv)
-  const tempFactor = getTempDeratingFactor(ambientTemp, isXlpe)
+  const isXlpe = isDc || isMv || isLvXlpe
+  const opTemp = isXlpe ? 90 : getCableOperatingTemp(false)
+  const tempFactor = isDc && conductor === 'cu'
+    ? getEn50618TempDeratingFactor(ambientTemp)
+    : getTempDeratingFactor(ambientTemp, isXlpe)
   const installFactor = installationDerating[installMethod] ?? 1.0
   const overallDerating = tempFactor * installFactor
 
@@ -315,12 +331,15 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
     .map(entry => entry.size)
 
   // --- 4. Safety & breaker factors ---
+  // PUIL 2011 §5.5: cable KHA safety factor is 1.25× on AC / DC feeder, 1.56× on PV DC string
   const safetyFactorUsed = isDc
     ? (dcInputMode === 'isc' && dcSafetyMode === 'pv_156' ? 1.56 : 1.25)
+    : 1.25
+  const breakerFactorUsed = isDc
+    ? safetyFactorUsed
     : isMv
       ? 1.25
       : (breakerLoadType === 'continuous_pv' ? 1.25 : 1.0)
-  const breakerFactorUsed = safetyFactorUsed
   const designCurrentSF = designCurrent * safetyFactorUsed
 
   const baseProtectionLabel = isDc
@@ -334,7 +353,7 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
   const cableBrandLabel = cableBrand.charAt(0).toUpperCase() + cableBrand.slice(1)
   const conductorLabel = conductor === 'cu' ? 'Tembaga (Cu)' : 'Aluminium (Al)'
 
-  const isReady = designCurrent > 0 && cableLength > 0 && voltage > 0
+  const isReady = designCurrent > 0 && voltage > 0
 
   if (!isReady) {
     return {
@@ -422,9 +441,9 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
     return { vdrop, vdropPct: Number.isFinite(vdropPct) ? vdropPct : 0 }
   }
 
-  // --- 7. Cable selection (auto or manual override) ---
+  // --- 7. Cable selection (auto strictly by KHA, or KHA + V-drop if autoUpsizeVdrop=true, or manual override) ---
   const minAutoSize = isDc ? 4 : 0
-  const coordRequired = isMv ? designCurrentSF : Math.max(designCurrentSF, recommendedBreaker)
+  const enforceVdropInAuto = autoUpsizeVdrop && cableLength > 0
 
   interface Candidate {
     size: number
@@ -464,17 +483,9 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
       const derated = baseRating * overallDerating
       let chosenN = 0
       for (let n = 1; n <= MAX_PARALLEL; n++) {
-        if (derated * n >= coordRequired) {
+        if (derated * n >= designCurrentSF) {
           chosenN = n
           break
-        }
-      }
-      if (chosenN === 0) {
-        for (let n = 1; n <= MAX_PARALLEL; n++) {
-          if (derated * n >= designCurrentSF) {
-            chosenN = n
-            break
-          }
         }
       }
       if (chosenN === 0) {
@@ -488,7 +499,6 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
     }
   } else {
     let firstAmpacity: Candidate | null = null
-    let firstCoord: Candidate | null = null
     let firstFull: Candidate | null = null
     let largestValid: Candidate | null = null
 
@@ -514,11 +524,12 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
 
         if (!firstAmpacity && total >= designCurrentSF) {
           firstAmpacity = cand
+          if (!enforceVdropInAuto) {
+            firstFull = cand
+            break
+          }
         }
-        if (!firstCoord && total >= coordRequired) {
-          firstCoord = cand
-        }
-        if (!firstFull && total >= coordRequired && vdropPct <= maxVdropTarget) {
+        if (enforceVdropInAuto && !firstFull && total >= designCurrentSF && vdropPct <= maxVdropTarget) {
           firstFull = cand
           break
         }
@@ -533,12 +544,10 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
       cableDeratedAmpacity = firstFull.derated
       cableTotalAmpacity = firstFull.total
       ampacityMet = true
-      vdropTargetMet = true
+      vdropTargetMet = !enforceVdropInAuto || firstFull.vdropPct <= maxVdropTarget
 
-      if (firstCoord && (firstFull.n !== firstCoord.n || firstFull.size !== firstCoord.size)) {
+      if (enforceVdropInAuto && firstAmpacity && (firstFull.n !== firstAmpacity.n || firstFull.size !== firstAmpacity.size)) {
         upsizedReason = 'vdrop'
-      } else if (firstAmpacity && firstCoord && (firstCoord.n !== firstAmpacity.n || firstCoord.size !== firstAmpacity.size)) {
-        upsizedReason = 'breaker_coord'
       } else {
         upsizedReason = 'ampacity'
       }
@@ -549,7 +558,7 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
       cableDeratedAmpacity = largestValid.derated
       cableTotalAmpacity = largestValid.total
       ampacityMet = largestValid.total >= designCurrentSF
-      vdropTargetMet = largestValid.vdropPct <= maxVdropTarget
+      vdropTargetMet = !enforceVdropInAuto || largestValid.vdropPct <= maxVdropTarget
       if (ampacityMet && !vdropTargetMet) {
         upsizedReason = 'vdrop'
       }
@@ -621,10 +630,16 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
   }
 
   if (!isMv && cableTotalAmpacity > 0 && recommendedBreaker > cableTotalAmpacity) {
-    overallStatus = overallStatus === 'overload' ? 'overload' : 'warning'
-    messages.push(
-      `🔌 Protection (${recommendedBreaker} A) exceeds cable ampacity (${cableTotalAmpacity.toFixed(1)} A) — cable not coordinated (Iz < In)`,
-    )
+    if (ampacityMet && cableSizeOverride === 'auto' && recommendedBreaker >= 100) {
+      messages.push(
+        `ℹ️ Frame MCCB (${recommendedBreaker} A) > KHA kabel (${cableTotalAmpacity.toFixed(1)} A) — atur setelan adjustable thermal trip Ir ≤ ${Math.floor(cableTotalAmpacity)} A (KHA sudah ≥ ${safetyFactorUsed}× In = ${designCurrentSF.toFixed(1)} A)`,
+      )
+    } else {
+      overallStatus = overallStatus === 'overload' ? 'overload' : 'warning'
+      messages.push(
+        `🔌 Protection (${recommendedBreaker} A) exceeds cable ampacity (${cableTotalAmpacity.toFixed(1)} A) — setel trip Ir ≤ ${Math.floor(cableTotalAmpacity)} A atau naikkan ukuran kabel`,
+      )
+    }
   } else if (isMv && cableTotalAmpacity > 0 && recommendedBreaker > cableTotalAmpacity) {
     messages.push(
       `ℹ️ MV frame/fuse rating (${recommendedBreaker} A) > cable KHA (${cableTotalAmpacity.toFixed(1)} A) — configure VCB CT/protection relay trip ≤ ${cableTotalAmpacity.toFixed(1)} A (do not use uncoordinated ${recommendedBreaker} A HRC fuse)`,
@@ -681,7 +696,7 @@ export function calculateCableBreaker(rawInput: CableBreakerInput | Partial<Cabl
       )
     } else {
       messages.push(
-        `✅ Selected cable: 1× ${cableLabel} (KHA ${cableTotalAmpacity.toFixed(1)} A)${upsizedReason === 'vdrop' ? ` · upsized for ≤${maxVdropTarget.toFixed(1)}% Vdrop` : upsizedReason === 'breaker_coord' ? ' · upsized for Iz ≥ In' : ''}`,
+        `✅ Selected cable: 1× ${cableLabel} (KHA ${cableTotalAmpacity.toFixed(1)} A)${upsizedReason === 'vdrop' ? ` · upsized for ≤${maxVdropTarget.toFixed(1)}% Vdrop` : ''}`,
       )
     }
   }
