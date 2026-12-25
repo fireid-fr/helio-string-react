@@ -72,14 +72,21 @@ export default function ModuleSelector() {
             </div>
           </div>
           <div className="form-group">
-            <label>α I<sub>sc</sub> (%/°C)</label>
+            <label><span className="no-uppercase">α</span> I<sub>sc</sub> (%/°C)</label>
             <div className="input-wrapper">
               <input type="number" value={config.module.tcIsc || ''} placeholder="0" onChange={e => updateModule({ ...config.module, tcIsc: parseFloat(e.target.value) || 0 })} step="0.001" />
               <span className="unit">%/°C</span>
             </div>
           </div>
           <div className="form-group">
-            <label>γ P<sub>max</sub> (%/°C)</label>
+            <label><span className="no-uppercase">β</span> V<sub>oc</sub> (%/°C)</label>
+            <div className="input-wrapper">
+              <input type="number" value={config.module.tcVoc || ''} placeholder="0" onChange={e => updateModule({ ...config.module, tcVoc: parseFloat(e.target.value) || 0 })} step="0.001" />
+              <span className="unit">%/°C</span>
+            </div>
+          </div>
+          <div className="form-group">
+            <label><span className="no-uppercase">γ</span> P<sub>max</sub> (%/°C)</label>
             <div className="input-wrapper">
               <input type="number" value={config.module.tcPmp || ''} placeholder="0" onChange={e => updateModule({ ...config.module, tcPmp: parseFloat(e.target.value) || 0 })} step="0.001" />
               <span className="unit">%/°C</span>
@@ -87,7 +94,7 @@ export default function ModuleSelector() {
           </div>
         </div>
         <div className="help-text" style={{ marginTop: 8 }}>
-          Temp Coefficient Voc: {config.module.tcVoc}%/°C | Module Area: {(config.module.vmp * config.module.imp / 1000).toFixed(2)} m² (est.)
+          Temp Coefficient Voc: {config.module.tcVoc}%/°C | Module Area: {((config.layout.modHeight * config.layout.modWidth) / 1_000_000).toFixed(2)} m²
         </div>
       </div>
     </section>

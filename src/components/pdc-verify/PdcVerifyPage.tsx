@@ -169,7 +169,7 @@ export default function PdcVerifyPage() {
           <div className="pdc-input-row pdc-input-row-info">
             <span className="pdc-param-label">Est Tc</span>
             <div className="pdc-input-group">
-              <span className="pdc-info-tag">{tc.toFixed(2)}°C</span>
+              <span className="pdc-info-tag">{irradiance > 0 ? `${tc.toFixed(2)}°C` : '—'}</span>
               <span className="pdc-formula-hint">a+bG+cG²+Ta</span>
             </div>
           </div>
@@ -272,7 +272,7 @@ export default function PdcVerifyPage() {
                 <div className="pdc-kpi-card">
                   <div className="pdc-kpi-label">Active MPPTs</div>
                   <div className="pdc-kpi-value">{mpptList.filter(r => r.ns * r.str > 0).length}<span className="pdc-kpi-unit">/{mpptList.length}</span></div>
-                  <div className="pdc-kpi-sub">Est Tc: {tc.toFixed(1)}°C</div>
+                  <div className="pdc-kpi-sub">Est Tc: {irradiance > 0 ? `${tc.toFixed(1)}°C` : '—'}</div>
                 </div>
               </div>
 

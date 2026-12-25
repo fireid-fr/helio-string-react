@@ -19,6 +19,14 @@ const DEFAULT_INPUT: PFCInput = {
   phases: 3,
 }
 
+const EXAMPLE_INPUT: PFCInput = {
+  powerKw: 100,
+  currentPF: 0.75,
+  targetPF: 0.95,
+  voltage: 400,
+  phases: 3,
+}
+
 /* ==================== Sub-components ==================== */
 
 function StatusDot({ ok, text }: { ok: boolean; text: string }) {
@@ -47,10 +55,28 @@ export default function PFCPage() {
     setInput(prev => ({ ...prev, [key]: value }))
   }
 
+  const clearDrafts = () => {
+    setDraftPower(undefined)
+    setDraftPF1(undefined)
+    setDraftPF2(undefined)
+    setDraftVoltage(undefined)
+  }
+
+  const handleLoadExample = () => {
+    clearDrafts()
+    setInput(EXAMPLE_INPUT)
+  }
+
+  const handleClear = () => {
+    clearDrafts()
+    setInput(DEFAULT_INPUT)
+  }
+
   // Validation
   const pfValid = input.targetPF > input.currentPF
+  const showPfError = (input.currentPF > 0 || input.targetPF > 0) && !pfValid
   const pfMessage = !pfValid ? 'Target PF harus lebih besar dari Current PF' : ''
-  const isOvercorrected = result.actualCorrectedPF > 0.99
+  const isOvercorrected = result.isReady && result.actualCorrectedPF > 0.99
 
   return (
     <div className="pfc-page">
@@ -70,8 +96,26 @@ export default function PFCPage() {
             <p className="pfc-subtitle">Capacitor Bank Sizing · IEEE 1036 · IEC 60871-1</p>
           </div>
         </div>
-        <div className="pfc-header-badge">
-          PFC Calculator v1
+        <div className="pfc-header-actions">
+          <button
+            type="button"
+            className="pfc-action-btn pfc-action-example"
+            onClick={handleLoadExample}
+            title="Load 100 kW, PF 0.75 → 0.95, 400 V, 3~ example"
+          >
+            ↻ Load Example
+          </button>
+          <button
+            type="button"
+            className="pfc-action-btn"
+            onClick={handleClear}
+            title="Clear all inputs"
+          >
+            ✕ Clear
+          </button>
+          <div className="pfc-header-badge">
+            PFC Calculator v1
+          </div>
         </div>
       </header>
 
@@ -159,8 +203,8 @@ export default function PFCPage() {
               />
               <span className="pfc-unit-label">tgt</span>
             </div>
-            {!pfValid && <span className="pfc-err-text">{pfMessage}</span>}
           </div>
+          {showPfError && <div className="pfc-err-text">{pfMessage}</div>}
 
           {/* System Voltage — draft state */}
           <div className="pfc-input-row">
@@ -204,7 +248,7 @@ export default function PFCPage() {
           {/* Quick reference: standard bank sizes */}
           <div className="pfc-ref-banks">
             <span className="pfc-ref-label">Standard bank sizes (kVAR):</span>
-            <span className="pfc-ref-sizes">{STANDARD_BANK_SIZES.filter(s => s <= 300).join(' · ')}</span>
+            <span className="pfc-ref-sizes">{STANDARD_BANK_SIZES.join(' · ')}</span>
           </div>
         </aside>
 
@@ -214,35 +258,50 @@ export default function PFCPage() {
           <div className="pfc-kpi-grid">
             <div className="pfc-kpi-card">
               <div className="pfc-kpi-label">Multiplier (k)</div>
-              <div className="pfc-kpi-value">{nf(result.multiplier, 4)}</div>
+              <div className="pfc-kpi-value">{result.isReady ? nf(result.multiplier, 4) : '—'}</div>
               <div className="pfc-kpi-sub">tan(φ₁) − tan(φ₂)</div>
             </div>
             <div className="pfc-kpi-card pfc-kpi-primary">
               <div className="pfc-kpi-label">Required Capacitor Bank</div>
-              <div className="pfc-kpi-value">{nf(result.requiredKvar, 1)} <span className="pfc-kpi-unit">kVAR</span></div>
+              <div className="pfc-kpi-value">
+                {result.isReady ? <>{nf(result.requiredKvar, 1)} <span className="pfc-kpi-unit">kVAR</span></> : '—'}
+              </div>
               <div className="pfc-kpi-sub">
-                {result.requiredKvar.toFixed(0)} kVAR × cos φ {input.currentPF.toFixed(2)} → {input.targetPF.toFixed(2)}
+                {result.isReady
+                  ? `${result.requiredKvar.toFixed(0)} kVAR × cos φ ${input.currentPF.toFixed(2)} → ${input.targetPF.toFixed(2)}`
+                  : 'Enter Power, PF₁ & PF₂'}
               </div>
             </div>
             <div className="pfc-kpi-card pfc-kpi-selected">
               <div className="pfc-kpi-label">Selected Standard Bank</div>
-              <div className="pfc-kpi-value">{result.selectedBankKvar} <span className="pfc-kpi-unit">kVAR</span></div>
+              <div className="pfc-kpi-value">
+                {result.isReady ? <>{result.selectedBankKvar} <span className="pfc-kpi-unit">kVAR</span></> : '—'}
+              </div>
               <div className="pfc-kpi-sub">
-                {result.selectedBankKvar >= result.requiredKvar
-                  ? `✓ Covers requirement (${nf(result.selectedBankKvar - result.requiredKvar, 1)} kVAR margin)`
-                  : '⚠ Below requirement'}
+                {!result.isReady
+                  ? '—'
+                  : result.selectedBankKvar >= result.requiredKvar
+                    ? `✓ Covers requirement (${nf(result.selectedBankKvar - result.requiredKvar, 1)} kVAR margin)`
+                    : '⚠ Below requirement'}
               </div>
             </div>
             <div className="pfc-kpi-card pfc-kpi-card-status">
               <div className="pfc-kpi-label">Corrected PF</div>
-              <div className="pfc-kpi-value" style={{ color: isOvercorrected ? 'var(--warning)' : 'var(--success)' }}>
-                {result.actualCorrectedPF.toFixed(3)}
+              <div
+                className="pfc-kpi-value"
+                style={{ color: !result.isReady ? 'var(--text-primary)' : isOvercorrected ? 'var(--warning)' : 'var(--success)' }}
+              >
+                {result.isReady ? result.actualCorrectedPF.toFixed(3) : '—'}
               </div>
               <div className="pfc-kpi-sub">
-                <StatusDot
-                  ok={result.actualCorrectedPF >= 0.90 && result.actualCorrectedPF <= 0.99}
-                  text={result.actualCorrectedPF >= 0.99 ? 'Overcorrection risk' : 'Target achieved'}
-                />
+                {result.isReady ? (
+                  <StatusDot
+                    ok={result.actualCorrectedPF >= 0.90 && result.actualCorrectedPF <= 0.99}
+                    text={result.actualCorrectedPF >= 0.99 ? 'Overcorrection risk' : 'Target achieved'}
+                  />
+                ) : (
+                  <span className="pfc-dim">Awaiting valid inputs</span>
+                )}
               </div>
             </div>
           </div>
@@ -252,21 +311,21 @@ export default function PFCPage() {
             <div className="pfc-metric">
               <span className="pfc-metric-label">Before Correction</span>
               <div className="pfc-metric-grid">
-                <div><span className="pfc-dim">S₁</span> {nf(result.apparentPowerBefore, 1)} kVA</div>
-                <div><span className="pfc-dim">Q₁</span> {nf(result.reactivePowerBefore, 1)} kVAR</div>
-                <div><span className="pfc-dim">cos φ₁</span> {input.currentPF.toFixed(2)}</div>
+                <div><span className="pfc-dim">S₁</span> {result.isReady ? `${nf(result.apparentPowerBefore, 1)} kVA` : '—'}</div>
+                <div><span className="pfc-dim">Q₁</span> {result.isReady ? `${nf(result.reactivePowerBefore, 1)} kVAR` : '—'}</div>
+                <div><span className="pfc-dim">cos φ₁</span> {result.isReady ? input.currentPF.toFixed(2) : '—'}</div>
               </div>
             </div>
             <div className="pfc-metric-arrow">→</div>
             <div className="pfc-metric">
               <span className="pfc-metric-label">After Correction</span>
               <div className="pfc-metric-grid">
-                <div><span className="pfc-dim">S₂</span> {nf(result.apparentPowerAfter, 1)} kVA</div>
-                <div><span className="pfc-dim">Q₂</span> {nf(result.reactivePowerAfter, 1)} kVAR</div>
-                <div><span className="pfc-dim">cos φ₂</span> {result.actualCorrectedPF.toFixed(3)}</div>
+                <div><span className="pfc-dim">S₂</span> {result.isReady ? `${nf(result.apparentPowerAfter, 1)} kVA` : '—'}</div>
+                <div><span className="pfc-dim">Q₂</span> {result.isReady ? `${nf(result.reactivePowerAfter, 1)} kVAR` : '—'}</div>
+                <div><span className="pfc-dim">cos φ₂</span> {result.isReady ? result.actualCorrectedPF.toFixed(3) : '—'}</div>
               </div>
             </div>
-            {result.currentReductionPct !== undefined && (
+            {result.isReady && result.currentReductionPct !== undefined && (
               <div className="pfc-metric-saving">
                 <span className="pfc-saving-value">↓ {nf(result.currentReductionPct, 1)}%</span>
                 <span className="pfc-saving-label">Current reduction</span>

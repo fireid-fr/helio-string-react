@@ -14,6 +14,7 @@ import {
   type TrayTypeId,
   type AreaMethod,
 } from '../../engine/cableTrayData'
+import type { CableTrayPrefill } from '../../engine/handoff'
 
 type SubTab = 'calc' | 'cableDB' | 'trayDB'
 type InputMode = 'standard' | 'custom'
@@ -29,22 +30,55 @@ function fmtInt(val: number): string {
   return Math.round(val).toLocaleString('id-ID')
 }
 
-export default function CableTrayPage() {
+const DEFAULT_PV_ITEMS: CableItem[] = [
+  { uid: 1, name: 'PV H1Z2Z2-K 1 x 4 mm²', od: 5.5, qty: 24 },
+  { uid: 2, name: 'PV H1Z2Z2-K 1 x 6 mm²', od: 6.1, qty: 16 },
+  { uid: 3, name: 'PV H1Z2Z2-K 1 x 10 mm²', od: 7.1, qty: 8 },
+  { uid: 4, name: 'NYAF 1 x 16 mm²', od: 7.5, qty: 1 },
+]
+
+function pickBestTrayForItems(
+  list: CableItem[],
+  tType: TrayTypeId,
+  maxFillPct: number,
+  sparePct: number,
+  areaMethod: AreaMethod
+): { typeId: TrayTypeId; w: number; h: number } {
+  const t = computeTrayTotals(list, 100, 50, maxFillPct, sparePct, areaMethod)
+  if (t.totalCount > 0) {
+    const recs = getRecommendedTrays(tType, t.designArea, maxFillPct, t.maxOD)
+    if (recs.length > 0) {
+      return { typeId: recs[0].typeId, w: recs[0].w, h: recs[0].h }
+    }
+  }
+  return { typeId: tType, w: 100, h: 50 }
+}
+
+export default function CableTrayPage({ prefill }: { prefill?: CableTrayPrefill }) {
   const nextUid = useRef(10)
 
-  // Core sizing state — defaults to Solar PV example (4mm², 6mm², 10mm² + grounding)
-  const [items, setItems] = useState<CableItem[]>([
-    { uid: 1, name: 'PV H1Z2Z2-K 1 x 4 mm²', od: 5.5, qty: 24 },
-    { uid: 2, name: 'PV H1Z2Z2-K 1 x 6 mm²', od: 6.1, qty: 16 },
-    { uid: 3, name: 'PV H1Z2Z2-K 1 x 10 mm²', od: 7.1, qty: 8 },
-    { uid: 4, name: 'NYAF 1 x 16 mm²', od: 7.5, qty: 1 },
-  ])
-  const [trayType, setTrayType] = useState<TrayTypeId>('perforated')
-  const [trayW, setTrayW] = useState<number>(100)
-  const [trayH, setTrayH] = useState<number>(50)
+  // Core sizing state — defaults to prefill (if routed via handoff) or Solar PV example
+  const [items, setItems] = useState<CableItem[]>(() =>
+    prefill ? prefill.items.map((item, idx) => ({ ...item, uid: idx + 1 })) : DEFAULT_PV_ITEMS
+  )
+  const [trayType, setTrayType] = useState<TrayTypeId>(() =>
+    prefill ? pickBestTrayForItems(prefill.items, 'perforated', 40, 20, 'circle').typeId : 'perforated'
+  )
+  const [trayW, setTrayW] = useState<number>(() =>
+    prefill ? pickBestTrayForItems(prefill.items, 'perforated', 40, 20, 'circle').w : 100
+  )
+  const [trayH, setTrayH] = useState<number>(() =>
+    prefill ? pickBestTrayForItems(prefill.items, 'perforated', 40, 20, 'circle').h : 50
+  )
   const [maxFillPct, setMaxFillPct] = useState<number>(40)
   const [sparePct, setSparePct] = useState<number>(20)
   const [areaMethod, setAreaMethod] = useState<AreaMethod>('circle')
+  const [lastPrefillSeq, setLastPrefillSeq] = useState<number | null>(
+    () => prefill?.seq ?? null
+  )
+  const [bannerLabel, setBannerLabel] = useState<string | null>(
+    () => prefill?.sourceLabel ?? null
+  )
 
   // UI state
   const [activeTab, setActiveTab] = useState<SubTab>('calc')
@@ -62,7 +96,25 @@ export default function CableTrayPage() {
   const [filterTrayType, setFilterTrayType] = useState<string>('ALL')
   const [filterTrayHeight, setFilterTrayHeight] = useState<string>('ALL')
   const [addedFeedbackId, setAddedFeedbackId] = useState<string | null>(null)
-  const [toastMsg, setToastMsg] = useState<string>('')
+  const [toastMsg, setToastMsg] = useState<string>(() =>
+    prefill ? `Imported from ${prefill.sourceLabel}` : ''
+  )
+
+  // Apply incoming prefill whenever its sequence increments (render-time prop sync)
+  if (prefill && prefill.seq !== lastPrefillSeq) {
+    const nextItems = prefill.items.map((item, idx) => ({ ...item, uid: idx + 1 }))
+    const picked = pickBestTrayForItems(nextItems, 'perforated', 40, 20, areaMethod)
+    setLastPrefillSeq(prefill.seq)
+    setItems(nextItems)
+    setTrayType(picked.typeId)
+    setTrayW(picked.w)
+    setTrayH(picked.h)
+    setMaxFillPct(40)
+    setSparePct(20)
+    setActiveTab('calc')
+    setBannerLabel(prefill.sourceLabel)
+    setToastMsg(`Imported from ${prefill.sourceLabel}`)
+  }
 
   // Derived data
   const categoryCables = useMemo(
@@ -358,11 +410,27 @@ export default function CableTrayPage() {
           <button type="button" className="ct-btn" onClick={loadPresetData}>
             🌐 Contoh Data Center
           </button>
-          <button type="button" className="ct-btn ct-btn-danger" onClick={() => setItems([])}>
+          <button type="button" className="ct-btn ct-btn-danger" onClick={() => { setItems([]); setBannerLabel(null) }}>
             Reset
           </button>
         </div>
       </header>
+
+      {bannerLabel && (
+        <div className="ct-prefill-banner" role="status">
+          <span>
+            📐 Imported from <strong>{bannerLabel}</strong> — semua item dan ukuran tray bebas Anda edit manual
+          </span>
+          <button
+            type="button"
+            className="ct-banner-close"
+            onClick={() => setBannerLabel(null)}
+            aria-label="Dismiss import notice"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Sub-navigation */}
       <nav className="ct-tabs" role="tablist">

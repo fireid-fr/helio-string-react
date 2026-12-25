@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../../hooks/useCalculator'
+import type { PhysicalLayout } from '../../engine/types'
 
 export default function CableAndLayoutPanel() {
   const { config, updateCable, updateLayout } = useApp()
@@ -78,7 +79,7 @@ export default function CableAndLayoutPanel() {
           <div className="form-grid" style={{ marginTop: 8 }}>
             <div className="form-group">
               <label>Module Orientation</label>
-              <select value={config.layout.orientation} onChange={e => updateLayout({ orientation: e.target.value as any })}>
+              <select value={config.layout.orientation} onChange={e => updateLayout({ orientation: e.target.value as PhysicalLayout['orientation'] })}>
                 <option value="portrait">Portrait (Vertical)</option>
                 <option value="landscape">Landscape (Horizontal)</option>
               </select>

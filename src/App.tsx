@@ -17,6 +17,14 @@ import WiringSchematic from './components/viz/WiringSchematic'
 import DimensionView from './components/viz/DimensionView'
 import MPPTMap from './components/viz/MPPTMap'
 import { generatePDF } from './services/pdfExport'
+import type { AppConfig, CalculationResult } from './engine/types'
+import type { CableBreakerPrefill } from './engine/cableBreakerCalc'
+import {
+  type CableTrayPrefill,
+  buildAcCablePrefill,
+  buildDcCablePrefill,
+  buildDcTrayPrefill,
+} from './engine/handoff'
 import CableBreakerPage from './components/cable-breaker/CableBreakerPage'
 import PFCPage from './components/pfc/PFCPage'
 import LandingPage from './components/landing/LandingPage'
@@ -33,7 +41,13 @@ const TABS: { id: VizTab; label: string; icon: string }[] = [
   { id: 'safety', label: 'Safety Checklist', icon: '🛡️' },
 ]
 
-function AppContent() {
+interface AppContentProps {
+  onSizeAcCable: (config: AppConfig, result: CalculationResult) => void
+  onSizeDcCable: (config: AppConfig, result: CalculationResult) => void
+  onSizeDcTray: (config: AppConfig, result: CalculationResult) => void
+}
+
+function AppContent({ onSizeAcCable, onSizeDcCable, onSizeDcTray }: AppContentProps) {
   const {
     config, result, checks, ivCurve, recalculate,
     updateString, loadDemo
@@ -290,6 +304,32 @@ function AppContent() {
                       </span>
                     )}
                   </span>
+                  <div className="mppt-handoff-actions">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-secondary"
+                      onClick={() => onSizeAcCable(config, result)}
+                      title="Open Cable & Breaker Sizing pre-filled with this inverter's AC output"
+                    >
+                      ⚡ Size AC Cable
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-secondary"
+                      onClick={() => onSizeDcCable(config, result)}
+                      title="Open Cable & Breaker Sizing pre-filled with DC string parameters"
+                    >
+                      ☀️ Size DC Cable
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-secondary"
+                      onClick={() => onSizeDcTray(config, result)}
+                      title="Open Cable Tray Sizing pre-filled with 2× total strings PV cables"
+                    >
+                      📐 Size DC Tray
+                    </button>
+                  </div>
                 </div>
               </div>
             </section>
@@ -376,6 +416,28 @@ const NAV_TABS: { id: AppPage; label: string; icon: string }[] = [
 
 export default function App() {
   const [page, setPage] = useState<AppPage>('home')
+  const [cablePrefill, setCablePrefill] = useState<CableBreakerPrefill | undefined>(undefined)
+  const [trayPrefill, setTrayPrefill] = useState<CableTrayPrefill | undefined>(undefined)
+  const handoffSeq = useRef(0)
+
+  const handleSizeAcCable = (config: AppConfig, result: CalculationResult) => {
+    handoffSeq.current += 1
+    setCablePrefill(buildAcCablePrefill(config, result, handoffSeq.current))
+    setPage('cable-breaker')
+  }
+
+  const handleSizeDcCable = (config: AppConfig, result: CalculationResult) => {
+    handoffSeq.current += 1
+    setCablePrefill(buildDcCablePrefill(config, result, handoffSeq.current))
+    setPage('cable-breaker')
+  }
+
+  const handleSizeDcTray = (config: AppConfig, result: CalculationResult) => {
+    handoffSeq.current += 1
+    setTrayPrefill(buildDcTrayPrefill(config, result, handoffSeq.current))
+    setPage('cable-tray')
+  }
+
   return (
     <div className="app-shell">
       <nav className="main-nav">
@@ -402,12 +464,16 @@ export default function App() {
         <LandingPage onNavigate={(id) => setPage(id as AppPage)} />
       ) : page === 'string-calc' ? (
         <AppProvider>
-          <AppContent />
+          <AppContent
+            onSizeAcCable={handleSizeAcCable}
+            onSizeDcCable={handleSizeDcCable}
+            onSizeDcTray={handleSizeDcTray}
+          />
         </AppProvider>
       ) : page === 'cable-breaker' ? (
-        <CableBreakerPage />
+        <CableBreakerPage prefill={cablePrefill} />
       ) : page === 'cable-tray' ? (
-        <CableTrayPage />
+        <CableTrayPage prefill={trayPrefill} />
       ) : page === 'pfc' ? (
         <PFCPage />
       ) : page === 'string-sizing' ? (

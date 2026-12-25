@@ -6,7 +6,7 @@ import {
   ReviewStatus, getStatusColor, getStatusLabel, getStatusBg, getStatusBorder,
   getEffectiveStatus, nextStatus,
   loadReviewSession, saveReviewSession, clearReviewSession,
-  loadImportedData,
+  loadImportedData, saveImportedData, clearImportedData, validateImportedData,
   ImportedReviewData,
   ReviewSession,
 } from '../../engine/dedReviewTypes'
@@ -17,8 +17,10 @@ export default function DedReviewPage() {
   const [search, setSearch] = useState('')
   const [session, setSession] = useState<ReviewSession | null>(() => loadReviewSession())
   const [editingNote, setEditingNote] = useState<string | null>(null)
-  const [importedData, _setImportedData] = useState<ImportedReviewData | null>(() => loadImportedData())
+  const [importedData, setImportedData] = useState<ImportedReviewData | null>(() => loadImportedData())
+  const [importError, setImportError] = useState<string | null>(null)
   const noteRefs = useRef<Record<string, HTMLTextAreaElement | null>>({})
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   // Project info from imported data or default
   const projectInfo = useMemo(() => ({
@@ -100,6 +102,37 @@ export default function DedReviewPage() {
   const resetAll = useCallback(() => {
     clearReviewSession()
     setSession(null)
+  }, [])
+
+  const handleImportJSON = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result ?? ''))
+        const check = validateImportedData(parsed)
+        if (!check.valid) {
+          setImportError(check.error)
+          return
+        }
+        saveImportedData(check.data)
+        setImportedData(check.data)
+        setExpandedCats(new Set(check.data.categories.map(c => c.id)))
+        setImportError(null)
+      } catch {
+        setImportError('File JSON tidak valid atau gagal dibaca')
+      }
+    }
+    reader.readAsText(file)
+  }, [])
+
+  const handleRestoreDefaultDataset = useCallback(() => {
+    clearImportedData()
+    setImportedData(null)
+    setImportError(null)
+    setExpandedCats(new Set([1, 2, 3, 4, 32]))
   }, [])
 
   const exportXLSX = useCallback(() => {
@@ -239,6 +272,31 @@ export default function DedReviewPage() {
           </p>
         </div>
         <div className="ded-header-actions">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            style={{ display: 'none' }}
+            onChange={handleImportJSON}
+          />
+          <button
+            type="button"
+            className="ded-action-btn"
+            onClick={() => fileInputRef.current?.click()}
+            title="Import custom DED checklist JSON"
+          >
+            📥 Import JSON
+          </button>
+          {importedData && (
+            <button
+              type="button"
+              className="ded-action-btn"
+              onClick={handleRestoreDefaultDataset}
+              title="Restore built-in Xurya DED checklist"
+            >
+              ↺ Default Dataset
+            </button>
+          )}
           {hasChanges && (
             <button className="ded-action-btn ded-action-danger" onClick={resetAll} title="Reset all reviewer changes">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
@@ -247,6 +305,33 @@ export default function DedReviewPage() {
           )}
         </div>
       </header>
+
+      {importError && (
+        <div
+          role="alert"
+          style={{
+            margin: '0 32px 12px',
+            padding: '10px 14px',
+            borderRadius: 8,
+            background: 'rgba(231, 76, 60, 0.12)',
+            border: '1px solid rgba(231, 76, 60, 0.35)',
+            color: '#f87171',
+            fontSize: 13,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <span>⚠ Import gagal: {importError}</span>
+          <button
+            type="button"
+            onClick={() => setImportError(null)}
+            style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', fontSize: 13 }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
 
       {/* Summary Dashboard */}

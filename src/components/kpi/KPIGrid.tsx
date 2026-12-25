@@ -23,7 +23,7 @@ export default function KPIGrid({ result, inverter }: KPIGridProps) {
 
   let dcacClass = ''
   if (result.dcAcRatio > 1.5 || result.dcAcRatio < 0.6) dcacClass = 'danger'
-  else if (result.dcAcRatio > 1.4 || result.dcAcRatio < 0.8) dcacClass = 'warning'
+  else if (result.dcAcRatio > 1.35 || result.dcAcRatio < 0.8) dcacClass = 'warning'
 
   return (
     <section className="kpi-grid">
@@ -76,7 +76,7 @@ export default function KPIGrid({ result, inverter }: KPIGridProps) {
       <div className="kpi-card">
         <div className="kpi-header">
           <span>DC / AC Power Ratio</span>
-          <span className="kpi-limit">Target: 1.0 - 1.3</span>
+          <span className="kpi-limit">Target: 1.0 - 1.35</span>
         </div>
         <div className="kpi-value-row">
           <span className="kpi-value">{result.dcAcRatio.toFixed(2)}</span>

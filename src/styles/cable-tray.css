@@ -609,6 +609,34 @@
   color: var(--success);
 }
 
+.ct-prefill-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: var(--border-radius-md);
+  color: #fde68a;
+  font-size: 13px;
+}
+
+.ct-banner-close {
+  background: none;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 6px;
+  color: #fde68a;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.ct-banner-close:hover {
+  background: rgba(245, 158, 11, 0.2);
+}
+
 /* Recommendation cards */
 .ct-rec-grid {
   display: grid;

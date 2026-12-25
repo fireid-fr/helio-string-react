@@ -16,7 +16,7 @@ export default function MPPTMap({ result, inverter, str }: MPPTMapProps) {
       const mr = result.mpptResults[i]
       const currentA = mr?.imp ?? result.operatingImpString
       const powerKw = mr?.powerKw ?? (result.operatingVmpString * currentA / 1000)
-      const isOver = mr?.status === 'overcurrent'
+      const isOver = mr?.status === 'overcurrent' || mr?.status === 'overvoltage'
 
       channels.push(
         <div key={i} className={`mppt-channel-card active ${isOver ? 'danger-channel' : ''}`}>
@@ -24,7 +24,7 @@ export default function MPPTMap({ result, inverter, str }: MPPTMapProps) {
             <span className="mppt-card-title">MPPT Inputs #{i + 1}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ fontSize: 8, fontWeight: 'bold', color: isOver ? 'var(--danger)' : 'var(--text-muted)' }}>
-                {isOver ? 'OVER CURRENT' : 'ACTIVE'}
+                {mr?.status === 'overvoltage' ? 'OVER VOLTAGE' : isOver ? 'OVER CURRENT' : 'ACTIVE'}
               </span>
               <span className={`mppt-status-dot ${isOver ? 'over' : ''}`} />
             </div>
@@ -64,7 +64,7 @@ export default function MPPTMap({ result, inverter, str }: MPPTMapProps) {
                 <span key={si} className={`mppt-string-icon ${isOver ? 'over' : ''}`} title="String Channel" />
               ))}
             </div>
-            <span>{np * mr.ns} cells total · {mr.ns}s</span>
+            <span>{np * mr.ns} modules total · {mr.ns}s</span>
           </div>
         </div>
       )

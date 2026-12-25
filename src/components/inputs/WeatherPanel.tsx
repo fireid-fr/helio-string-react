@@ -41,7 +41,7 @@ export default function WeatherPanel() {
 
       setWeather(weather)
       updateSite({ tempMin: weather.tempMin, tempMax: weather.tempMax, irradiance: weather.irradiance })
-    } catch (e) {
+    } catch {
       setError('Failed to fetch weather data')
     } finally {
       setLoading(false)
@@ -52,7 +52,7 @@ export default function WeatherPanel() {
     <section className="config-card">
       <div className="card-header">
         <div className="card-icon">🌤</div>
-        <h2>AI: Weather Import</h2>
+        <h2>Location Weather Import</h2>
       </div>
       <div className="card-content">
         <div className="form-group">

@@ -170,6 +170,7 @@ body {
   font-size: 12px; font-weight: 600; color: var(--text-secondary);
   text-transform: uppercase; letter-spacing: 0.5px;
 }
+.no-uppercase { text-transform: none; }
 
 .input-wrapper { position: relative; display: flex; align-items: center; }
 
@@ -417,7 +418,10 @@ input.mppt-strings-input:focus {
   border-radius: 3px; line-height: 1.4;
 }
 .mppt-assignment-actions {
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.mppt-handoff-actions {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto;
 }
 .mppt-summary {
   font-size: 12px; color: var(--text-muted); font-weight: 500;
@@ -629,9 +633,9 @@ canvas { width: 100% !important; height: 100% !important; }
   margin: 0 auto;
   display: flex;
   align-items: center;
-  height: 44px;
-  padding: 0 20px;
-  gap: 24px;
+  min-height: 44px;
+  padding: 4px 20px;
+  gap: 20px;
 }
 
 .main-nav-brand {
@@ -655,25 +659,21 @@ canvas { width: 100% !important; height: 100% !important; }
 
 .main-nav-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.main-nav-tabs::-webkit-scrollbar {
-  display: none;
+  row-gap: 4px;
 }
 
 .main-nav-tab {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
+  padding: 6px 11px;
   background: transparent;
   border: none;
   border-radius: 6px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s;
@@ -694,6 +694,23 @@ canvas { width: 100% !important; height: 100% !important; }
 .main-nav-tab span:first-child {
   font-size: 14px;
   line-height: 1;
+}
+
+@media (max-width: 1280px) {
+  .main-nav-inner {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 6px 16px;
+    gap: 12px;
+  }
+  .main-nav-tabs {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .main-nav-tab {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
 }
 
 @media (max-width: 640px) {

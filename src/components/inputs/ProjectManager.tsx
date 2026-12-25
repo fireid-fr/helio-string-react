@@ -22,7 +22,7 @@ export default function ProjectManager() {
     <section className="config-card">
       <div className="card-header">
         <div className="card-icon">💾</div>
-        <h2>AI: Project Manager</h2>
+        <h2>Saved Projects</h2>
       </div>
       <div className="card-content">
         <div className="form-group">

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../../hooks/useCalculator'
+import type { SiteConditions } from '../../engine/types'
 
 export default function SiteConditionsPanel() {
   const { config, updateSite } = useApp()
@@ -16,7 +17,7 @@ export default function SiteConditionsPanel() {
         <div className="form-row">
           <div className="form-group">
             <label>Temperature Method</label>
-            <select value={site.tempMethod} onChange={e => updateSite({ tempMethod: e.target.value as any })}>
+            <select value={site.tempMethod} onChange={e => updateSite({ tempMethod: e.target.value as SiteConditions['tempMethod'] })}>
               <option value="stc">STC (25°C)</option>
               <option value="noct">NOCT Model</option>
               <option value="manual">Manual Cell Temp</option>

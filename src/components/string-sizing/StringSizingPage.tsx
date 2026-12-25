@@ -23,12 +23,12 @@ export default function StringSizingPage() {
   const module: ModuleSpec = modulePresets[modKey]
   const inverter: InverterSpec = inverterPresets[invKey]
 
-  // Temperature inputs
+  // Temperature inputs (Indonesian tropical/highland baseline)
   const [tempMethod, setTempMethod] = useState<TempMethod>('noct')
-  const [ambMin, setAmbMin] = useState(0)
-  const [ambMax, setAmbMax] = useState(0)
-  const [manualHot, setManualHot] = useState(0)
-  const [manualCold, setManualCold] = useState(0)
+  const [ambMin, setAmbMin] = useState(15)
+  const [ambMax, setAmbMax] = useState(35)
+  const [manualHot, setManualHot] = useState(70)
+  const [manualCold, setManualCold] = useState(15)
 
   // Draft states untuk free typing
   const [draftAmbMin, setDraftAmbMin] = useState<string | undefined>(undefined)
@@ -308,46 +308,44 @@ export default function StringSizingPage() {
                 <thead>
                   <tr>
                     <th>Ns</th>
-                    <th>Voc @ cold</th>
-                    <th>Vmp @ hot</th>
-                    <th>V @ min MPPT</th>
-                    <th>V @ max MPPT</th>
+                    <th>Voc @ cold (≤ Max Vdc)</th>
+                    <th>Vmp @ cold (≤ Max MPPT)</th>
+                    <th>Vmp @ hot (≥ Min MPPT)</th>
+                    <th>String Pmp</th>
                     <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {result.nsOptions.map(opt => {
-                    const vAtMinV = opt.vmpHot >= inverter.minVmppt
-                    const vAtMaxV = opt.vocCold <= inverter.maxVmppt
-                    return (
-                      <tr
-                        key={opt.ns}
-                        className={`ss-table-row ${opt.ns === result.bestNs ? 'ss-row-best' : ''} ${!opt.ok ? 'ss-row-fail' : ''}`}
+                  {result.nsOptions.map(opt => (
+                    <tr
+                      key={opt.ns}
+                      className={`ss-table-row ${opt.ns === result.bestNs ? 'ss-row-best' : ''} ${!opt.ok ? 'ss-row-fail' : ''}`}
+                    >
+                      <td className="ss-cell-ns">{opt.ns}</td>
+                      <td className={opt.okVoc ? 'ss-cell-ok' : 'ss-cell-fail'}>
+                        {nf(opt.vocCold, 0)}V
+                        {!opt.okVoc && <span className="ss-over-icon">⚠</span>}
+                      </td>
+                      <td
+                        className={opt.okVmpMax ? 'ss-cell-ok' : 'ss-cell-fail'}
+                        title={!opt.okVmpMax ? `Vmp cold ${nf(opt.vmpCold, 0)}V > MPPT max ${inverter.maxVmppt}V` : undefined}
                       >
-                        <td className="ss-cell-ns">{opt.ns}</td>
-                        <td className={opt.okVoc ? 'ss-cell-ok' : 'ss-cell-fail'}>
-                          {nf(opt.vocCold, 0)}V
-                          {!opt.okVoc && <span className="ss-over-icon">⚠</span>}
-                        </td>
-                        <td className={opt.okVmp ? 'ss-cell-ok' : 'ss-cell-fail'}>
-                          {nf(opt.vmpHot, 0)}V
-                          {!opt.okVmp && <span className="ss-over-icon">⚠</span>}
-                        </td>
-                        <td className={vAtMinV ? 'ss-cell-ok' : 'ss-cell-dim'}>
-                          {nf(opt.vmpCold, 0)}V
-                        </td>
-                        <td className={vAtMaxV ? 'ss-cell-ok' : 'ss-cell-dim'}>
-                          {nf(opt.vocCold, 0)}V
-                        </td>
-                        <td>
-                          {opt.ok
-                            ? <span className="ss-badge-ok">✓</span>
-                            : <span className="ss-badge-fail" title={opt.issue}>✕</span>
-                          }
-                        </td>
-                      </tr>
-                    )
-                  })}
+                        {nf(opt.vmpCold, 0)}V
+                        {!opt.okVmpMax && <span className="ss-over-icon">⚠</span>}
+                      </td>
+                      <td className={opt.okVmp ? 'ss-cell-ok' : 'ss-cell-fail'}>
+                        {nf(opt.vmpHot, 0)}V
+                        {!opt.okVmp && <span className="ss-over-icon">⚠</span>}
+                      </td>
+                      <td>{(opt.powerW / 1000).toFixed(2)} kW</td>
+                      <td>
+                        {opt.ok
+                          ? <span className="ss-badge-ok">✓</span>
+                          : <span className="ss-badge-fail" title={opt.issue}>✕</span>
+                        }
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

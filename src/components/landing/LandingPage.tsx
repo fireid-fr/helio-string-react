@@ -8,6 +8,7 @@ interface ToolCard {
   subtitle: string
   description: string
   features: string[]
+  ctaLabel: string
   color: string           // accent color for hover glow
   gradient: string        // card gradient
 }
@@ -20,6 +21,7 @@ const TOOLS: ToolCard[] = [
     subtitle: 'Perhitungan String Lengkap',
     description: 'Konfigurasi PV string end-to-end — modul, inverter, suhu, kabel, MPPT assignment, IV curve, dan safety check. Tool utama untuk desain PV array.',
     features: ['Module & Inverter selector', 'MPPT String Assignment', 'I-V Curve visual', 'Safety checklist', 'PDF Export'],
+    ctaLabel: 'Open String Configurator',
     color: '#f97316',
     gradient: 'linear-gradient(135deg, #f97316 0%, #eab308 100%)',
   },
@@ -27,9 +29,10 @@ const TOOLS: ToolCard[] = [
     id: 'cable-breaker',
     icon: '⚡',
     title: 'Cable & Breaker Sizing',
-    subtitle: 'Kabel, MCB, MCCB, Transformator',
-    description: 'Sizing kabel DC/AC (Cu/Al), breaker IEC 60947-2, dan trafo berdasarkan PUIL 2011. Perhitungan voltage drop, derating, dan proteksi.',
-    features: ['Cable size calculator (Cu/Al)', 'Voltage drop analysis', 'MCB/MCCB sizing IEC', 'Transformer Sizing', 'Derating temp & instalasi'],
+    subtitle: 'Kabel AC/DC, MCB, MCCB, gPV & Trafo',
+    description: 'Sizing kabel AC (LV/MV) & DC PV (1000V/1500V, Cu/Al), proteksi IEC 60947-2 & gPV IEC 60269-6, serta trafo SPLN. Lengkap dengan voltage drop, derating, dan ekspor PDF/XLSX.',
+    features: ['AC LV/MV & DC PV 1000V/1500V', 'Voltage drop & multi-core auto', 'MCB/MCCB/gPV Fuse & Trafo', 'Derating suhu & instalasi', 'PDF & Excel Export'],
+    ctaLabel: 'Open Cable & Breaker',
     color: '#3b82f6',
     gradient: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
   },
@@ -40,6 +43,7 @@ const TOOLS: ToolCard[] = [
     subtitle: 'Perbandingan Luasan Kabel vs Tray',
     description: 'Kalkulator fill ratio cable tray dengan katalog lengkap kabel Solar PV (4/6/10 mm² EN 50618), NYY, N2XY, NYFGbY, FRC, kontrol & data serta semua ukuran tray standar.',
     features: ['Fill ratio π/4·D² & D²', 'Katalog kabel PV, Power & Data', 'Perforated, Ladder, Wiremesh, Duct', 'Visualisasi penampang SVG', 'Rekomendasi tray otomatis & CSV'],
+    ctaLabel: 'Open Cable Tray',
     color: '#f59e0b',
     gradient: 'linear-gradient(135deg, #f59e0b 0%, #06b6d4 100%)',
   },
@@ -50,6 +54,7 @@ const TOOLS: ToolCard[] = [
     subtitle: 'Perbaikan Faktor Daya Kapasitor Bank',
     description: 'Menghitung kebutuhan kapasitor bank untuk koreksi faktor daya berdasarkan IEEE 1036 & IEC 60871-1. Analisis power triangle dan current reduction.',
     features: ['PFC kVAR calculation', 'Power Triangle analysis', 'Standard bank sizing', 'Current reduction', 'IEC/IEEE compliant'],
+    ctaLabel: 'Open PFC Calculator',
     color: '#8b5cf6',
     gradient: 'linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%)',
   },
@@ -60,6 +65,7 @@ const TOOLS: ToolCard[] = [
     subtitle: 'Cek Cepat Range Ns Valid',
     description: 'Quick calculator untuk validasi jumlah modul per string (Ns) berdasarkan modul, inverter, dan suhu ekstrem. Hasil instan tanpa konfigurasi panjang.',
     features: ['Module-inverter matching', 'Temperature compensation', 'Valid Ns range', 'Ns options table', 'Instant results'],
+    ctaLabel: 'Open Quick Check',
     color: '#14b8a6',
     gradient: 'linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%)',
   },
@@ -68,8 +74,9 @@ const TOOLS: ToolCard[] = [
     icon: '📋',
     title: 'DED QC Review',
     subtitle: 'Xurya — FORM_ENG_DED QC Checklist V.3.5',
-    description: 'Automated review DED drawing terhadap RFP Xurya v3.3. 403 item checklist, 35 kategori. Analisis teks dari PDF drawing untuk PASS/FAIL/NEED CHECK.',
-    features: ['403 checklist items', 'RFP v3.3 reference', 'Smart text-based review', 'Category filtering', 'JSON export'],
+    description: 'Review DED drawing terhadap RFP Xurya v3.3 dengan 406 checklist items (35 kategori). Mendukung status interaktif, catatan reviewer, serta JSON & XLSX import/export.',
+    features: ['406 checklist items (35 categories)', 'RFP v3.3 reference', 'Interactive status & reviewer notes', 'Category filtering & search', 'JSON & XLSX import/export'],
+    ctaLabel: 'Open DED Review',
     color: '#2ecc71',
     gradient: 'linear-gradient(135deg, #2ecc71 0%, #3498db 100%)',
   },
@@ -80,6 +87,7 @@ const TOOLS: ToolCard[] = [
     subtitle: 'Verifikasi Performa DC String',
     description: 'Verifikasi PDC (DC Power) di lapangan berdasarkan formula PDC Base. Hitung Adjusted PDC dari iradians & suhu, bandingkan dengan PDC terukur untuk validasi performa string saat commissioning.',
     features: ['Module STC reference', 'Formula Tc = a+bG+cG²+Ta', 'Adjusted PDC calculation', '% diff analysis', 'Per-MPPT & total summary'],
+    ctaLabel: 'Open PDC Verify',
     color: '#06b6d4',
     gradient: 'linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%)',
   },
@@ -201,7 +209,7 @@ export default function LandingPage({ onNavigate }: { onNavigate: (id: string) =
                   '--btn-gradient': tool.gradient,
                 } as React.CSSProperties}
               >
-                Open {tool.title.split(' ')[0]}
+                {tool.ctaLabel}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14">
                   <line x1="5" y1="12" x2="19" y2="12" />
                   <polyline points="12 5 19 12 12 19" />
