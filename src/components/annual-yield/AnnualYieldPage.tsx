@@ -3,16 +3,19 @@ import * as XLSX from 'xlsx'
 import {
   DEFAULT_ANNUAL_YIELD_INPUT,
   DEFAULT_LOCATIONS,
+  SOLARGIS_STANDARD_ASSUMPTIONS,
+  Z_SCORE_P75,
+  Z_SCORE_P90,
   calculateAnnualYield,
   calculate25YearProjection,
   calculateLocationComparison,
   type AnnualYieldInput,
   type LocationEntry,
-  type UncertaintyBasis,
 } from '../../engine/annualYieldCalc'
 import '../../styles/annual-yield.css'
 
 type YieldTab = 'calculator' | 'projection' | 'locations'
+type LocationChartMetric = 'annual' | 'specific'
 
 const fmtInt = (n: number) =>
   Math.round(n).toLocaleString('en-US')
@@ -32,55 +35,96 @@ const fmtEnergyCompact = (kwh: number) => {
   return `${fmtInt(kwh)} kWh`
 }
 
+const fmtAxisTick = (val: number) => {
+  if (val >= 1e6) return `${(val / 1e6).toFixed(2)}M`
+  if (val >= 1e4) return `${(val / 1e3).toFixed(0)}k`
+  if (val >= 1e3) return `${(val / 1e3).toFixed(2)}k`
+  return `${Math.round(val)}`
+}
+
 export default function AnnualYieldPage() {
   const [input, setInput] = useState<AnnualYieldInput>(DEFAULT_ANNUAL_YIELD_INPUT)
+  const [capacityDraft, setCapacityDraft] = useState<string>(String(DEFAULT_ANNUAL_YIELD_INPUT.capacityKwp))
+  const [ghiDraft, setGhiDraft] = useState<string>(String(DEFAULT_ANNUAL_YIELD_INPUT.ghiAnnual))
   const [locations, setLocations] = useState<LocationEntry[]>(DEFAULT_LOCATIONS)
+  const [locDrafts, setLocDrafts] = useState<Record<string, string>>({})
   const [activeTab, setActiveTab] = useState<YieldTab>('calculator')
+  const [locChartMetric, setLocChartMetric] = useState<LocationChartMetric>('annual')
   const [showNotes, setShowNotes] = useState(false)
 
   const year1 = useMemo(() => calculateAnnualYield(input), [input])
-  const projection = useMemo(() => calculate25YearProjection(input, 25), [input])
+  const projection = useMemo(() => calculate25YearProjection(input), [input])
   const locationRows = useMemo(
     () => calculateLocationComparison(input, locations),
     [input, locations],
   )
 
-  const updateNum = (field: keyof AnnualYieldInput, raw: string) => {
-    const val = parseFloat(raw)
-    setInput(prev => ({ ...prev, [field]: Number.isFinite(val) ? val : 0 }))
-  }
-
-  const setBasis = (basis: UncertaintyBasis) => {
-    setInput(prev => ({ ...prev, uncertaintyBasis: basis }))
-  }
-
-  const applyPreset = (preset: 'excel' | 'tropical-80' | 'commercial' | 'utility') => {
-    if (preset === 'excel') {
-      setInput(DEFAULT_ANNUAL_YIELD_INPUT)
-    } else if (preset === 'tropical-80') {
-      setInput(prev => ({ ...prev, prPercent: 80.0 }))
-    } else if (preset === 'commercial') {
-      setInput({
-        ...DEFAULT_ANNUAL_YIELD_INPUT,
-        capacityKwp: 500,
-        ghiAnnual: 1750,
-        prPercent: 80.0,
-      })
-    } else if (preset === 'utility') {
-      setInput({
-        ...DEFAULT_ANNUAL_YIELD_INPUT,
-        capacityKwp: 10000,
-        ghiAnnual: 1850,
-        prPercent: 82.0,
-      })
+  const handleCapacityChange = (raw: string) => {
+    setCapacityDraft(raw)
+    if (raw.trim() === '') {
+      setInput(prev => ({ ...prev, capacityKwp: 0 }))
+      return
+    }
+    const parsed = parseFloat(raw)
+    if (Number.isFinite(parsed)) {
+      setInput(prev => ({ ...prev, capacityKwp: Math.max(0, parsed) }))
     }
   }
 
-  const updateLocation = (
-    id: string,
-    patch: Partial<LocationEntry>,
-  ) => {
+  const handleCapacityBlur = () => {
+    setCapacityDraft(String(input.capacityKwp))
+  }
+
+  const handleGhiChange = (raw: string) => {
+    setGhiDraft(raw)
+    if (raw.trim() === '') {
+      setInput(prev => ({ ...prev, ghiAnnual: 0 }))
+      return
+    }
+    const parsed = parseFloat(raw)
+    if (Number.isFinite(parsed)) {
+      setInput(prev => ({ ...prev, ghiAnnual: Math.max(0, parsed) }))
+    }
+  }
+
+  const handleGhiBlur = () => {
+    setGhiDraft(String(input.ghiAnnual))
+  }
+
+  const applyPreset = (capacityKwp: number, ghiAnnual: number) => {
+    setInput({ capacityKwp, ghiAnnual })
+    setCapacityDraft(String(capacityKwp))
+    setGhiDraft(String(ghiAnnual))
+  }
+
+  const updateLocation = (id: string, patch: Partial<LocationEntry>) => {
     setLocations(prev => prev.map(l => (l.id === id ? { ...l, ...patch } : l)))
+  }
+
+  const handleLocNumChange = (
+    id: string,
+    field: 'capacityKwp' | 'ghiAnnual',
+    raw: string,
+  ) => {
+    const key = `${id}:${field}`
+    setLocDrafts(prev => ({ ...prev, [key]: raw }))
+    if (raw.trim() === '') {
+      updateLocation(id, { [field]: 0 })
+      return
+    }
+    const parsed = parseFloat(raw)
+    if (Number.isFinite(parsed)) {
+      updateLocation(id, { [field]: Math.max(0, parsed) })
+    }
+  }
+
+  const clearLocDraft = (id: string, field: 'capacityKwp' | 'ghiAnnual') => {
+    const key = `${id}:${field}`
+    setLocDrafts(prev => {
+      const next = { ...prev }
+      delete next[key]
+      return next
+    })
   }
 
   const addLocation = () => {
@@ -89,7 +133,7 @@ export default function AnnualYieldPage() {
       ...prev,
       {
         id: `loc-${Date.now()}`,
-        name: `Lokasi Baru ${nextIdx}`,
+        name: `Lokasi Kustom ${nextIdx}`,
         coordinates: '-',
         linkToMainCapacity: false,
         capacityKwp: 100,
@@ -105,28 +149,28 @@ export default function AnnualYieldPage() {
   const handleExportExcel = () => {
     const wb = XLSX.utils.book_new()
 
-    // Sheet 1: Kalkulator PV
+    // Sheet 1: Kalkulator PV (numeric cells for clean downstream Excel use)
     const s1Rows = [
       ['KALKULATOR ANNUAL YIELD PV (P50, P75, P90) — BERBASIS GHI SOLARGIS'],
       [],
-      ['INPUT UTAMA', 'Nilai', 'Satuan', '', 'ASUMSI & KETIDAKPASTIAN', 'Nilai', 'Catatan'],
-      ['Kapasitas Terpasang', input.capacityKwp, 'kWp', '', 'Performance Ratio (PR)', `${input.prPercent}%`, 'Efektif terhadap GHI'],
-      ['GHI Tahunan Solargis', input.ghiAnnual, 'kWh/m²/thn', '', 'Degradasi Tahunan', `${input.degradationPct}%`, 'Proyeksi 25 tahun'],
-      ['GHI Harian Rata-rata', Number(year1.ghiDaily.toFixed(2)), 'kWh/m²/hari', '', `U_GHI (${input.uncertaintyBasis.toUpperCase()})`, `${input.uGhiPct}%`, 'Ketidakpastian satelit'],
-      ['PVOUT Tahunan (P50)', Number(year1.pvoutAnnualP50.toFixed(1)), 'kWh/kWp/thn', '', `U_sim (${input.uncertaintyBasis.toUpperCase()})`, `${input.uSimPct}%`, 'Ketidakpastian simulasi'],
-      ['PVOUT Harian (P50)', Number(year1.pvoutDailyP50.toFixed(2)), 'kWh/kWp/hari', '', `U_IAV (${input.uncertaintyBasis.toUpperCase()})`, `${input.uIavPct}%`, 'Variabilitas cuaca 1-thn'],
-      ['', '', '', '', 'Total U_P90', fmtPct2(year1.uTotalP90), 'Metode RSS'],
-      ['', '', '', '', 'Standar Deviasi (σ)', fmtPct2(year1.sigmaTotal), 'Z_90 = 1.282'],
-      ['', '', '', '', 'Total U_P75', fmtPct2(year1.uTotalP75), 'Z_75 = 0.675'],
+      ['INPUT UTAMA', 'Nilai', 'Satuan', '', 'ASUMSI STANDAR (TERKUNCI)', 'Nilai', 'Catatan'],
+      ['Kapasitas Terpasang', input.capacityKwp, 'kWp', '', 'Performance Ratio (PR)', SOLARGIS_STANDARD_ASSUMPTIONS.prPercent / 100, 'Efektif terhadap GHI (Excel v2: 85.92%)'],
+      ['GHI Tahunan Solargis', input.ghiAnnual, 'kWh/m²/thn', '', 'Degradasi Tahunan', SOLARGIS_STANDARD_ASSUMPTIONS.degradationPct / 100, 'Proyeksi 25 tahun'],
+      ['GHI Harian Rata-rata', Number(year1.ghiDaily.toFixed(4)), 'kWh/m²/hari', '', 'U_GHI (P90)', SOLARGIS_STANDARD_ASSUMPTIONS.uGhiPct / 100, 'Standar Solargis 3.5%'],
+      ['PVOUT Tahunan (P50)', Number(year1.pvoutAnnualP50.toFixed(4)), 'kWh/kWp/thn', '', 'U_sim (P90)', SOLARGIS_STANDARD_ASSUMPTIONS.uSimPct / 100, 'Standar Solargis 5.0%'],
+      ['PVOUT Harian (P50)', Number(year1.pvoutDailyP50.toFixed(4)), 'kWh/kWp/hari', '', 'U_IAV (P90)', SOLARGIS_STANDARD_ASSUMPTIONS.uIavPct / 100, 'Standar Solargis 3.2%'],
+      ['', '', '', '', 'Total U_P90 (RSS)', Number(year1.uTotalP90.toFixed(6)), 'Metode RSS'],
+      ['', '', '', '', 'Standar Deviasi (σ)', Number(year1.sigmaTotal.toFixed(6)), `Z_90 = ${Z_SCORE_P90}`],
+      ['', '', '', '', 'Total U_P75', Number(year1.uTotalP75.toFixed(6)), `Z_75 = ${Z_SCORE_P75}`],
       [],
       ['Skenario', 'Probabilitas', 'Faktor Pengurang', 'Specific Yield (kWh/kWp/thn)', 'Annual Yield (kWh/thn)', 'Rata-rata Harian (kWh/hari)', 'Fungsi Penggunaan'],
       ...[year1.scenarios.p50, year1.scenarios.p75, year1.scenarios.p90].map(s => [
         s.id,
-        `${s.probabilityPct}%`,
-        fmtPct2(s.reductionFactor),
-        Number(s.specificYield.toFixed(1)),
-        Math.round(s.annualYield),
-        Number(s.dailyYield.toFixed(1)),
+        s.probabilityPct / 100,
+        Number(s.reductionFactor.toFixed(6)),
+        Number(s.specificYield.toFixed(2)),
+        Number(s.annualYield.toFixed(2)),
+        Number(s.dailyYield.toFixed(2)),
         s.usageNote,
       ]),
     ]
@@ -134,7 +178,7 @@ export default function AnnualYieldPage() {
 
     // Sheet 2: Perbandingan Lokasi
     const s2Rows = [
-      ['PERBANDINGAN ANNUAL YIELD ANTAR LOKASI'],
+      ['PERBANDINGAN ANNUAL YIELD ANTAR LOKASI (INPUT: kWp & GHI TAHUNAN)'],
       [],
       ['Lokasi / Proyek', 'Koordinat', 'Kapasitas (kWp)', 'GHI Tahunan (kWh/m²/thn)', 'Spec. Yield P50', 'Spec. Yield P75', 'Spec. Yield P90', 'Annual Yield P50 (kWh)', 'Annual Yield P75 (kWh)', 'Annual Yield P90 (kWh)'],
       ...locationRows.map(r => [
@@ -142,12 +186,12 @@ export default function AnnualYieldPage() {
         r.coordinates,
         r.effectiveCapacityKwp,
         r.ghiAnnual,
-        Number(r.specificYieldP50.toFixed(1)),
-        Number(r.specificYieldP75.toFixed(1)),
-        Number(r.specificYieldP90.toFixed(1)),
-        Math.round(r.annualYieldP50),
-        Math.round(r.annualYieldP75),
-        Math.round(r.annualYieldP90),
+        Number(r.specificYieldP50.toFixed(2)),
+        Number(r.specificYieldP75.toFixed(2)),
+        Number(r.specificYieldP90.toFixed(2)),
+        Number(r.annualYieldP50.toFixed(2)),
+        Number(r.annualYieldP75.toFixed(2)),
+        Number(r.annualYieldP90.toFixed(2)),
       ]),
     ]
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s2Rows), 'Perbandingan Lokasi')
@@ -159,19 +203,19 @@ export default function AnnualYieldPage() {
       ['Tahun ke-', 'Faktor Kinerja', 'Annual Yield P50 (kWh)', 'Annual Yield P75 (kWh)', 'Annual Yield P90 (kWh)', 'Kumulatif P50 (kWh)'],
       ...projection.rows.map(r => [
         r.year,
-        fmtPct2(r.performanceFactor),
-        Math.round(r.yieldP50),
-        Math.round(r.yieldP75),
-        Math.round(r.yieldP90),
-        Math.round(r.cumulativeP50),
+        Number(r.performanceFactor.toFixed(6)),
+        Number(r.yieldP50.toFixed(2)),
+        Number(r.yieldP75.toFixed(2)),
+        Number(r.yieldP90.toFixed(2)),
+        Number(r.cumulativeP50.toFixed(2)),
       ]),
       [
         'TOTAL 25 THN',
-        fmtPct2(projection.avgPerformanceFactor),
-        Math.round(projection.totalP50),
-        Math.round(projection.totalP75),
-        Math.round(projection.totalP90),
-        Math.round(projection.totalP50),
+        Number(projection.avgPerformanceFactor.toFixed(6)),
+        Number(projection.totalP50.toFixed(2)),
+        Number(projection.totalP75.toFixed(2)),
+        Number(projection.totalP90.toFixed(2)),
+        Number(projection.totalP50.toFixed(2)),
       ],
     ]
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s3Rows), 'Proyeksi 25 Tahun')
@@ -181,20 +225,23 @@ export default function AnnualYieldPage() {
 
   // SVG chart helpers for Year-1 Bar Chart
   const scenarioList = [year1.scenarios.p50, year1.scenarios.p75, year1.scenarios.p90]
+  const hasYield = year1.scenarios.p50.annualYield > 0
   const maxYear1 = Math.max(year1.scenarios.p50.annualYield, 1)
 
   // SVG chart helpers for 25-Year Line Chart
   const chartW = 760
   const chartH = 260
-  const padL = 72
+  const padL = 74
   const padR = 24
   const padT = 20
   const padB = 36
   const plotW = chartW - padL - padR
   const plotH = chartH - padT - padB
 
-  const maxProjY = Math.max(projection.rows[0]?.yieldP50 ?? 1, 1) * 1.05
-  const minProjY = Math.min(projection.rows[projection.rows.length - 1]?.yieldP90 ?? 0, maxProjY * 0.7) * 0.94
+  const rawMaxProj = projection.rows[0]?.yieldP50 ?? 0
+  const rawMinProj = projection.rows[projection.rows.length - 1]?.yieldP90 ?? 0
+  const maxProjY = rawMaxProj * 1.05
+  const minProjY = Math.max(0, Math.min(rawMinProj, rawMaxProj * 0.7) * 0.94)
   const projSpan = Math.max(maxProjY - minProjY, 1)
 
   const xForYear = (yr: number) => padL + ((yr - 1) / 24) * plotW
@@ -205,7 +252,10 @@ export default function AnnualYieldPage() {
       .map((r, i) => `${i === 0 ? 'M' : 'L'} ${xForYear(r.year).toFixed(1)} ${yForVal(getter(r)).toFixed(1)}`)
       .join(' ')
 
-  const maxLocYield = Math.max(...locationRows.map(r => r.annualYieldP50), 1)
+  const maxLocVal = Math.max(
+    ...locationRows.map(r => (locChartMetric === 'annual' ? r.annualYieldP50 : r.specificYieldP50)),
+    1,
+  )
 
   return (
     <div className="ay-page">
@@ -225,15 +275,16 @@ export default function AnnualYieldPage() {
             </svg>
           </div>
           <div>
-            <h1 className="ay-title">Annual PV Yield Calculator</h1>
-            <p className="ay-subtitle">Estimasi P50, P75, P90 — Berbasis GHI Solargis & Proyeksi Degradasi 25 Tahun</p>
+            <h1 className="ay-title">Annual PV Yield Estimator</h1>
+            <p className="ay-subtitle">Cukup masukkan Kapasitas (kWp) &amp; GHI Tahunan Solargis — Estimasi Cepat P50, P75, P90 &amp; Proyeksi 25 Tahun</p>
           </div>
         </div>
         <div className="ay-header-actions">
           <div className="ay-presets">
-            <button className="ay-chip-btn" onClick={() => applyPreset('excel')}>Reset Default (11.8 MWp)</button>
-            <button className="ay-chip-btn" onClick={() => applyPreset('tropical-80')}>PR Tropis 80%</button>
-            <button className="ay-chip-btn" onClick={() => applyPreset('commercial')}>C&I 500 kWp</button>
+            <button className="ay-chip-btn" onClick={() => applyPreset(11800, 1709.0)}>Default (11.8 MWp)</button>
+            <button className="ay-chip-btn" onClick={() => applyPreset(11800, 1587.8)}>Samosir</button>
+            <button className="ay-chip-btn" onClick={() => applyPreset(11800, 1941.0)}>Surabaya</button>
+            <button className="ay-chip-btn" onClick={() => applyPreset(500, 1750.0)}>C&amp;I 500 kWp</button>
           </div>
           <button className="ay-export-btn" onClick={handleExportExcel}>
             📊 Export Excel (.xlsx)
@@ -243,32 +294,43 @@ export default function AnnualYieldPage() {
 
       {/* ===== Main Layout ===== */}
       <div className="ay-main-layout">
-        {/* ---------- LEFT SIDEBAR: INPUTS ---------- */}
+        {/* ---------- LEFT SIDEBAR: ONLY 2 INPUTS + LOCKED STANDARD CONSTANTS ---------- */}
         <aside className="ay-sidebar">
-          <div className="ay-card">
-            <h3 className="ay-section-heading">1. Input Utama</h3>
+          <div className="ay-card ay-input-card">
+            <div className="ay-heading-row">
+              <h3 className="ay-section-heading">1. Input Utama</h3>
+              <span className="ay-only-badge">2 Input Saja</span>
+            </div>
+
             <div className="ay-field">
-              <label>Kapasitas Terpasang (DC)</label>
+              <label htmlFor="ay-kwp-input">Kapasitas Terpasang (DC)</label>
               <div className="ay-input-wrap">
                 <input
+                  id="ay-kwp-input"
                   type="number"
-                  step="10"
+                  step="any"
                   min="0"
-                  value={input.capacityKwp}
-                  onChange={e => updateNum('capacityKwp', e.target.value)}
+                  placeholder="cth. 11800"
+                  value={capacityDraft}
+                  onChange={e => handleCapacityChange(e.target.value)}
+                  onBlur={handleCapacityBlur}
                 />
                 <span className="ay-unit">kWp</span>
               </div>
             </div>
+
             <div className="ay-field">
-              <label>GHI Tahunan Solargis</label>
+              <label htmlFor="ay-ghi-input">GHI Tahunan Solargis</label>
               <div className="ay-input-wrap">
                 <input
+                  id="ay-ghi-input"
                   type="number"
-                  step="1"
+                  step="any"
                   min="0"
-                  value={input.ghiAnnual}
-                  onChange={e => updateNum('ghiAnnual', e.target.value)}
+                  placeholder="cth. 1709"
+                  value={ghiDraft}
+                  onChange={e => handleGhiChange(e.target.value)}
+                  onBlur={handleGhiBlur}
                 />
                 <span className="ay-unit">kWh/m²/thn</span>
               </div>
@@ -291,121 +353,64 @@ export default function AnnualYieldPage() {
             </div>
           </div>
 
-          <div className="ay-card">
-            <h3 className="ay-section-heading">2. Asumsi & Ketidakpastian</h3>
-
-            <div className="ay-field">
-              <label>
-                Performance Ratio (PR)
-                <span className="ay-hint">Tropis std: 80%</span>
-              </label>
-              <div className="ay-input-wrap">
-                <input
-                  type="number"
-                  step="0.1"
-                  min="1"
-                  max="100"
-                  value={input.prPercent}
-                  onChange={e => updateNum('prPercent', e.target.value)}
-                />
-                <span className="ay-unit">%</span>
-              </div>
+          <div className="ay-card ay-locked-card">
+            <div className="ay-heading-row">
+              <h3 className="ay-section-heading">2. Asumsi Standar Solargis</h3>
+              <span className="ay-lock-badge">🔒 Terkunci</span>
             </div>
+            <p className="ay-locked-desc">
+              Parameter di bawah diset tetap (read-only) sesuai standar estimasi Solargis agar hasil konsisten.
+            </p>
 
-            <div className="ay-field">
-              <label>
-                Degradasi Modul Tahunan
-                <span className="ay-hint">Proyeksi 25 thn</span>
-              </label>
-              <div className="ay-input-wrap">
-                <input
-                  type="number"
-                  step="0.05"
-                  min="0"
-                  max="5"
-                  value={input.degradationPct}
-                  onChange={e => updateNum('degradationPct', e.target.value)}
-                />
-                <span className="ay-unit">%/thn</span>
+            <div className="ay-const-list">
+              <div className="ay-const-row">
+                <div>
+                  <span className="ay-const-label">Performance Ratio (PR)</span>
+                  <span className="ay-const-sub">Nilai Excel v2 (efektif vs GHI)</span>
+                </div>
+                <strong>{SOLARGIS_STANDARD_ASSUMPTIONS.prPercent.toFixed(2)}%</strong>
               </div>
-            </div>
-
-            <div className="ay-basis-toggle">
-              <span className="ay-basis-label">Basis Input Ketidakpastian</span>
-              <div className="ay-segmented">
-                <button
-                  className={input.uncertaintyBasis === 'p90' ? 'active' : ''}
-                  onClick={() => setBasis('p90')}
-                  title="Sesuai Excel Solargis v2: input U_GHI, U_sim, U_IAV sudah pada level P90"
-                >
-                  P90 (Excel)
-                </button>
-                <button
-                  className={input.uncertaintyBasis === '1sigma' ? 'active' : ''}
-                  onClick={() => setBasis('1sigma')}
-                  title="Standar laporan bankability: input U_GHI, U_sim, U_IAV adalah 1-sigma (68%)"
-                >
-                  1-Sigma (σ)
-                </button>
+              <div className="ay-const-row">
+                <div>
+                  <span className="ay-const-label">Degradasi Modul Tahunan</span>
+                  <span className="ay-const-sub">Proyeksi majemuk 25 tahun</span>
+                </div>
+                <strong>{SOLARGIS_STANDARD_ASSUMPTIONS.degradationPct.toFixed(2)}%/thn</strong>
               </div>
-            </div>
-
-            <div className="ay-field">
-              <label>U_GHI (Satelit Solargis)</label>
-              <div className="ay-input-wrap">
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="30"
-                  value={input.uGhiPct}
-                  onChange={e => updateNum('uGhiPct', e.target.value)}
-                />
-                <span className="ay-unit">%</span>
+              <div className="ay-const-row">
+                <div>
+                  <span className="ay-const-label">U_GHI (Satelit, P90)</span>
+                  <span className="ay-const-sub">Standar Solargis</span>
+                </div>
+                <strong>{SOLARGIS_STANDARD_ASSUMPTIONS.uGhiPct.toFixed(2)}%</strong>
               </div>
-            </div>
-
-            <div className="ay-field">
-              <label>U_sim (Simulasi PV)</label>
-              <div className="ay-input-wrap">
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="30"
-                  value={input.uSimPct}
-                  onChange={e => updateNum('uSimPct', e.target.value)}
-                />
-                <span className="ay-unit">%</span>
+              <div className="ay-const-row">
+                <div>
+                  <span className="ay-const-label">U_sim (Simulasi PV, P90)</span>
+                  <span className="ay-const-sub">Standar Solargis</span>
+                </div>
+                <strong>{SOLARGIS_STANDARD_ASSUMPTIONS.uSimPct.toFixed(2)}%</strong>
               </div>
-            </div>
-
-            <div className="ay-field">
-              <label>U_IAV (Variabilitas Cuaca 1-Thn)</label>
-              <div className="ay-input-wrap">
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="30"
-                  value={input.uIavPct}
-                  onChange={e => updateNum('uIavPct', e.target.value)}
-                />
-                <span className="ay-unit">%</span>
+              <div className="ay-const-row">
+                <div>
+                  <span className="ay-const-label">U_IAV (Cuaca 1-Thn, P90)</span>
+                  <span className="ay-const-sub">Standar Solargis</span>
+                </div>
+                <strong>{SOLARGIS_STANDARD_ASSUMPTIONS.uIavPct.toFixed(2)}%</strong>
               </div>
             </div>
 
             <div className="ay-rss-box">
               <div className="ay-auto-row">
-                <span>Total U_P90 (RSS)</span>
+                <span>Total U_P90 (Metode RSS)</span>
                 <strong className="ay-val-amber">{fmtPct2(year1.uTotalP90)}</strong>
               </div>
               <div className="ay-auto-row">
-                <span>Standar Deviasi (σ)</span>
+                <span>Standar Deviasi (σ, Z={Z_SCORE_P90})</span>
                 <strong>{fmtPct2(year1.sigmaTotal)}</strong>
               </div>
               <div className="ay-auto-row">
-                <span>Total U_P75 (Z = 0.675)</span>
+                <span>Total U_P75 (Z={Z_SCORE_P75})</span>
                 <strong className="ay-val-cyan">{fmtPct2(year1.uTotalP75)}</strong>
               </div>
             </div>
@@ -486,7 +491,7 @@ export default function AnnualYieldPage() {
                 <h3 className="ay-card-title">Estimasi Annual Yield Tahun ke-1 (kWh/tahun)</h3>
                 <div className="ay-bar-chart">
                   {scenarioList.map(s => {
-                    const pct = (s.annualYield / maxYear1) * 100
+                    const pct = hasYield ? (s.annualYield / maxYear1) * 100 : 0
                     const cls = s.id === 'P50' ? 'bar-p50' : s.id === 'P75' ? 'bar-p75' : 'bar-p90'
                     return (
                       <div key={s.id} className="ay-bar-row">
@@ -495,7 +500,7 @@ export default function AnnualYieldPage() {
                           <span>{s.usageNote}</span>
                         </div>
                         <div className="ay-bar-track">
-                          <div className={`ay-bar-fill ${cls}`} style={{ width: `${Math.max(pct, 2)}%` }} />
+                          <div className={`ay-bar-fill ${cls}`} style={{ width: `${pct}%` }} />
                         </div>
                         <div className="ay-bar-val">
                           <strong>{fmtInt(s.annualYield)}</strong>
@@ -543,15 +548,16 @@ export default function AnnualYieldPage() {
               {/* Engineering Methodology Note */}
               <div className="ay-card ay-notes-card">
                 <button className="ay-notes-toggle" onClick={() => setShowNotes(v => !v)}>
-                  <span>📘 Catatan Metodologi & Validasi Formula (Solargis / IEC 61724-1)</span>
+                  <span>📘 Catatan Asumsi Estimasi &amp; Metodologi Solargis</span>
                   <span>{showNotes ? '▲ Sembunyikan' : '▼ Lihat Detail'}</span>
                 </button>
                 {showNotes && (
                   <div className="ay-notes-body">
                     <ul>
-                      <li><strong>Basis GHI vs POA (GTI):</strong> Rumus <code>PVOUT = GHI × PR</code> akurat untuk estimasi awal di wilayah ekuator (tilt kecil 5°–10° di mana GTI/GHI ≈ 1.00–1.03) atau ketika PR adalah <em>effective PR terhadap GHI</em>. Untuk desain detail, gunakan GTI (POA) dari PVsyst/Solargis.</li>
-                      <li><strong>Basis Ketidakpastian (P90 vs 1-Sigma):</strong> Mode default <strong>P90 (Excel)</strong> mengasumsikan U_GHI, U_sim, dan U_IAV sudah pada level P90 sehingga <code>U_P90 = √(U_GHI² + U_sim² + U_IAV²)</code>, <code>σ = U_P90 / 1.282</code>, dan <code>U_P75 = σ × 0.675</code>. Jika angka dari laporan Solargis berupa <strong>1-sigma (68%)</strong>, aktifkan mode <em>1-Sigma (σ)</em> di panel kiri.</li>
-                      <li><strong>Proyeksi 25 Tahun:</strong> Menggunakan degradasi majemuk <code>(1 − d)^(t−1)</code>. Total 25 tahun P90 default menjumlahkan P90 1-tahunan (konservatif); tab Proyeksi 25 Tahun juga menampilkan referensi P90 statistik multi-tahun dengan <code>U_IAV / √25</code>.</li>
+                      <li><strong>Estimasi Cepat (2 Input):</strong> Hanya memerlukan Kapasitas DC (kWp) dan GHI Tahunan Solargis. Parameter PR (85.92%), degradasi (0.55%/thn), dan ketidakpastian RSS dikunci sesuai workbook <code>Kalkulator_Annual_kWh_PV_Solargis-v2.xlsx</code>.</li>
+                      <li><strong>Catatan PR &amp; GHI vs POA:</strong> Nilai PR <code>85.92%</code> adalah PR efektif terhadap GHI sesuai sel <code>G6</code> Excel v2 (catatan: standar PR tropis terhadap POA umumnya ~80%). Untuk studi bankability detail, verifikasi ulang dengan simulasi PVsyst berbasis GTI/POA.</li>
+                      <li><strong>Ketidakpastian RSS (P90/P75):</strong> <code>U_P90 = √(3.5² + 5.0² + 3.2²) = 6.89%</code>, <code>σ = U_P90 / 1.282 = 5.38%</code>, dan <code>U_P75 = σ × 0.675 = 3.63%</code>.</li>
+                      <li><strong>Proyeksi 25 Tahun:</strong> Degradasi majemuk <code>(1 − 0.55%)^(t−1)</code>. Total 25 tahun P90 menjumlahkan P90 1-tahunan (konservatif); referensi P90 statistik multi-tahun (<code>U_IAV / √25</code>) juga ditampilkan di tab Proyeksi 25 Tahun.</li>
                     </ul>
                   </div>
                 )}
@@ -605,35 +611,41 @@ export default function AnnualYieldPage() {
                     <span><i className="dot dot-p90" /> P90</span>
                   </div>
                 </div>
-                <div className="ay-svg-wrap">
-                  <svg viewBox={`0 0 ${chartW} ${chartH}`} className="ay-line-svg">
-                    {[0, 0.25, 0.5, 0.75, 1].map(frac => {
-                      const val = minProjY + frac * projSpan
-                      const y = yForVal(val)
-                      return (
-                        <g key={frac}>
-                          <line x1={padL} y1={y} x2={chartW - padR} y2={y} stroke="rgba(255,255,255,0.07)" />
-                          <text x={padL - 8} y={y + 4} textAnchor="end" fill="#94a3b8" fontSize="10">
-                            {val >= 1e6 ? `${(val / 1e6).toFixed(1)}M` : `${Math.round(val / 1e3)}k`}
-                          </text>
-                        </g>
-                      )
-                    })}
-                    {[1, 5, 10, 15, 20, 25].map(yr => (
-                      <text key={yr} x={xForYear(yr)} y={chartH - 10} textAnchor="middle" fill="#94a3b8" fontSize="10">
-                        Thn {yr}
-                      </text>
-                    ))}
-                    <path d={linePath(r => r.yieldP50)} fill="none" stroke="#10b981" strokeWidth="2.5" />
-                    <path d={linePath(r => r.yieldP75)} fill="none" stroke="#06b6d4" strokeWidth="2.2" />
-                    <path d={linePath(r => r.yieldP90)} fill="none" stroke="#f59e0b" strokeWidth="2.2" />
-                  </svg>
-                </div>
+                {hasYield ? (
+                  <div className="ay-svg-wrap">
+                    <svg viewBox={`0 0 ${chartW} ${chartH}`} className="ay-line-svg">
+                      {[0, 0.25, 0.5, 0.75, 1].map(frac => {
+                        const val = minProjY + frac * projSpan
+                        const y = yForVal(val)
+                        return (
+                          <g key={frac}>
+                            <line x1={padL} y1={y} x2={chartW - padR} y2={y} stroke="rgba(255,255,255,0.07)" />
+                            <text x={padL - 8} y={y + 4} textAnchor="end" fill="#94a3b8" fontSize="10">
+                              {fmtAxisTick(val)}
+                            </text>
+                          </g>
+                        )
+                      })}
+                      {[1, 5, 10, 15, 20, 25].map(yr => (
+                        <text key={yr} x={xForYear(yr)} y={chartH - 10} textAnchor="middle" fill="#94a3b8" fontSize="10">
+                          Thn {yr}
+                        </text>
+                      ))}
+                      <path d={linePath(r => r.yieldP50)} fill="none" stroke="#10b981" strokeWidth="2.5" />
+                      <path d={linePath(r => r.yieldP75)} fill="none" stroke="#06b6d4" strokeWidth="2.2" />
+                      <path d={linePath(r => r.yieldP90)} fill="none" stroke="#f59e0b" strokeWidth="2.2" />
+                    </svg>
+                  </div>
+                ) : (
+                  <div className="ay-empty-chart">
+                    Masukkan nilai Kapasitas (kWp) dan GHI Tahunan lebih dari 0 untuk menampilkan kurva proyeksi 25 tahun.
+                  </div>
+                )}
               </div>
 
               {/* 25-Year Table */}
               <div className="ay-card">
-                <h3 className="ay-card-title">Tabel Proyeksi Tahunan (Degradasi {input.degradationPct}%/tahun)</h3>
+                <h3 className="ay-card-title">Tabel Proyeksi Tahunan (Degradasi {SOLARGIS_STANDARD_ASSUMPTIONS.degradationPct}%/tahun)</h3>
                 <div className="ay-table-wrap ay-table-scroll">
                   <table className="ay-table">
                     <thead>
@@ -682,7 +694,7 @@ export default function AnnualYieldPage() {
                   <div>
                     <h3 className="ay-card-title">Perbandingan Annual Yield Antar Lokasi</h3>
                     <p className="ay-card-desc">
-                      PR ({input.prPercent}%) dan ketidakpastian P75 ({fmtPct2(year1.uTotalP75)}) / P90 ({fmtPct2(year1.uTotalP90)}) terhubung otomatis ke panel utama.
+                      Input hanya kWp &amp; GHI Tahunan. PR ({SOLARGIS_STANDARD_ASSUMPTIONS.prPercent}%) serta ketidakpastian P75 ({fmtPct2(year1.uTotalP75)}) / P90 ({fmtPct2(year1.uTotalP90)}) mengikuti standar Solargis.
                     </p>
                   </div>
                   <button className="ay-add-btn" onClick={addLocation}>+ Tambah Lokasi</button>
@@ -693,11 +705,12 @@ export default function AnnualYieldPage() {
                     <thead>
                       <tr>
                         <th>Lokasi / Proyek</th>
-                        <th>Koordinat</th>
                         <th className="num">Link kWp</th>
                         <th className="num">Kapasitas (kWp)</th>
                         <th className="num">GHI (kWh/m²/thn)</th>
                         <th className="num">Spec. P50</th>
+                        <th className="num">Spec. P75</th>
+                        <th className="num">Spec. P90</th>
                         <th className="num">Annual P50 (kWh)</th>
                         <th className="num">Annual P75 (kWh)</th>
                         <th className="num">Annual P90 (kWh)</th>
@@ -713,13 +726,9 @@ export default function AnnualYieldPage() {
                               value={row.name}
                               onChange={e => updateLocation(row.id, { name: e.target.value })}
                             />
-                          </td>
-                          <td>
-                            <input
-                              className="ay-cell-input ay-cell-coord"
-                              value={row.coordinates}
-                              onChange={e => updateLocation(row.id, { coordinates: e.target.value })}
-                            />
+                            {row.coordinates !== '-' && (
+                              <div className="ay-coord-sub">{row.coordinates}</div>
+                            )}
                           </td>
                           <td className="num">
                             <input
@@ -732,22 +741,33 @@ export default function AnnualYieldPage() {
                           <td className="num">
                             <input
                               type="number"
+                              min="0"
+                              step="any"
                               className="ay-cell-input ay-cell-num"
                               disabled={row.linkToMainCapacity}
-                              value={row.effectiveCapacityKwp}
-                              onChange={e => updateLocation(row.id, { capacityKwp: parseFloat(e.target.value) || 0 })}
+                              value={
+                                row.linkToMainCapacity
+                                  ? row.effectiveCapacityKwp
+                                  : (locDrafts[`${row.id}:capacityKwp`] ?? String(row.capacityKwp))
+                              }
+                              onChange={e => handleLocNumChange(row.id, 'capacityKwp', e.target.value)}
+                              onBlur={() => clearLocDraft(row.id, 'capacityKwp')}
                             />
                           </td>
                           <td className="num">
                             <input
                               type="number"
-                              step="0.1"
+                              min="0"
+                              step="any"
                               className="ay-cell-input ay-cell-num"
-                              value={row.ghiAnnual}
-                              onChange={e => updateLocation(row.id, { ghiAnnual: parseFloat(e.target.value) || 0 })}
+                              value={locDrafts[`${row.id}:ghiAnnual`] ?? String(row.ghiAnnual)}
+                              onChange={e => handleLocNumChange(row.id, 'ghiAnnual', e.target.value)}
+                              onBlur={() => clearLocDraft(row.id, 'ghiAnnual')}
                             />
                           </td>
                           <td className="num">{fmtDec1(row.specificYieldP50)}</td>
+                          <td className="num muted">{fmtDec1(row.specificYieldP75)}</td>
+                          <td className="num muted">{fmtDec1(row.specificYieldP90)}</td>
                           <td className="num"><strong>{fmtInt(row.annualYieldP50)}</strong></td>
                           <td className="num">{fmtInt(row.annualYieldP75)}</td>
                           <td className="num ay-val-amber">{fmtInt(row.annualYieldP90)}</td>
@@ -772,45 +792,72 @@ export default function AnnualYieldPage() {
               {/* Grouped Horizontal Bars */}
               <div className="ay-card">
                 <div className="ay-chart-header">
-                  <h3 className="ay-card-title">Visualisasi Perbandingan Annual Yield (P50 / P75 / P90)</h3>
-                  <div className="ay-legend">
-                    <span><i className="dot dot-p50" /> P50</span>
-                    <span><i className="dot dot-p75" /> P75</span>
-                    <span><i className="dot dot-p90" /> P90</span>
+                  <div>
+                    <h3 className="ay-card-title">
+                      Visualisasi Perbandingan ({locChartMetric === 'annual' ? 'Annual Yield — kWh/thn' : 'Specific Yield — kWh/kWp/thn'})
+                    </h3>
+                  </div>
+                  <div className="ay-chart-controls">
+                    <div className="ay-segmented ay-segmented-sm">
+                      <button
+                        className={locChartMetric === 'annual' ? 'active' : ''}
+                        onClick={() => setLocChartMetric('annual')}
+                      >
+                        Annual (kWh)
+                      </button>
+                      <button
+                        className={locChartMetric === 'specific' ? 'active' : ''}
+                        onClick={() => setLocChartMetric('specific')}
+                      >
+                        Specific (kWh/kWp)
+                      </button>
+                    </div>
+                    <div className="ay-legend">
+                      <span><i className="dot dot-p50" /> P50</span>
+                      <span><i className="dot dot-p75" /> P75</span>
+                      <span><i className="dot dot-p90" /> P90</span>
+                    </div>
                   </div>
                 </div>
                 <div className="ay-loc-bars">
-                  {locationRows.map(row => (
-                    <div key={row.id} className="ay-loc-bar-group">
-                      <div className="ay-loc-bar-header">
-                        <strong>{row.name}</strong>
-                        <span>{fmtInt(row.effectiveCapacityKwp)} kWp · GHI {fmtDec1(row.ghiAnnual)} · P50 {fmtEnergyCompact(row.annualYieldP50)}</span>
+                  {locationRows.map(row => {
+                    const v50 = locChartMetric === 'annual' ? row.annualYieldP50 : row.specificYieldP50
+                    const v75 = locChartMetric === 'annual' ? row.annualYieldP75 : row.specificYieldP75
+                    const v90 = locChartMetric === 'annual' ? row.annualYieldP90 : row.specificYieldP90
+                    const unitLabel = locChartMetric === 'annual' ? 'kWh' : 'kWh/kWp'
+                    const fmtVal = locChartMetric === 'annual' ? fmtInt : fmtDec1
+                    return (
+                      <div key={row.id} className="ay-loc-bar-group">
+                        <div className="ay-loc-bar-header">
+                          <strong>{row.name}</strong>
+                          <span>{fmtInt(row.effectiveCapacityKwp)} kWp · GHI {fmtDec1(row.ghiAnnual)} · P50 {fmtEnergyCompact(row.annualYieldP50)}</span>
+                        </div>
+                        <div className="ay-loc-bar-stack">
+                          <div className="ay-mini-bar-row">
+                            <span className="ay-mini-tag">P50</span>
+                            <div className="ay-bar-track sm">
+                              <div className="ay-bar-fill bar-p50" style={{ width: `${(v50 / maxLocVal) * 100}%` }} />
+                            </div>
+                            <span className="ay-mini-val">{fmtVal(v50)} {unitLabel}</span>
+                          </div>
+                          <div className="ay-mini-bar-row">
+                            <span className="ay-mini-tag">P75</span>
+                            <div className="ay-bar-track sm">
+                              <div className="ay-bar-fill bar-p75" style={{ width: `${(v75 / maxLocVal) * 100}%` }} />
+                            </div>
+                            <span className="ay-mini-val">{fmtVal(v75)} {unitLabel}</span>
+                          </div>
+                          <div className="ay-mini-bar-row">
+                            <span className="ay-mini-tag">P90</span>
+                            <div className="ay-bar-track sm">
+                              <div className="ay-bar-fill bar-p90" style={{ width: `${(v90 / maxLocVal) * 100}%` }} />
+                            </div>
+                            <span className="ay-mini-val">{fmtVal(v90)} {unitLabel}</span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="ay-loc-bar-stack">
-                        <div className="ay-mini-bar-row">
-                          <span className="ay-mini-tag">P50</span>
-                          <div className="ay-bar-track sm">
-                            <div className="ay-bar-fill bar-p50" style={{ width: `${(row.annualYieldP50 / maxLocYield) * 100}%` }} />
-                          </div>
-                          <span className="ay-mini-val">{fmtInt(row.annualYieldP50)} kWh</span>
-                        </div>
-                        <div className="ay-mini-bar-row">
-                          <span className="ay-mini-tag">P75</span>
-                          <div className="ay-bar-track sm">
-                            <div className="ay-bar-fill bar-p75" style={{ width: `${(row.annualYieldP75 / maxLocYield) * 100}%` }} />
-                          </div>
-                          <span className="ay-mini-val">{fmtInt(row.annualYieldP75)} kWh</span>
-                        </div>
-                        <div className="ay-mini-bar-row">
-                          <span className="ay-mini-tag">P90</span>
-                          <div className="ay-bar-track sm">
-                            <div className="ay-bar-fill bar-p90" style={{ width: `${(row.annualYieldP90 / maxLocYield) * 100}%` }} />
-                          </div>
-                          <span className="ay-mini-val">{fmtInt(row.annualYieldP90)} kWh</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               </div>
             </div>

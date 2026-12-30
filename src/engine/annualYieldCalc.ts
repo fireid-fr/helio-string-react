@@ -1,38 +1,38 @@
 /**
  * Annual PV Yield Calculator (P50, P75, P90) — Solargis GHI Methodology
  *
- * Pure calculation engine for:
- *  1. Year-1 P50 / P75 / P90 Specific & Annual Yield with RSS uncertainty
- *  2. 25-Year degraded yield projection (compound annual degradation)
- *  3. Multi-location yield comparison
+ * Estimation-focused calculation engine with ONLY 2 primary user inputs:
+ *  - capacityKwp (Installed DC capacity in kWp)
+ *  - ghiAnnual   (Annual Solargis GHI in kWh/m2/year)
+ *
+ * All standard Solargis assumptions (PR, annual degradation, U_GHI, U_sim, U_IAV)
+ * are locked to standard constants matching Kalkulator_Annual_kWh_PV_Solargis-v2.xlsx.
  */
 
 export const Z_SCORE_P90 = 1.282
 export const Z_SCORE_P75 = 0.675
 export const DAYS_PER_YEAR = 365
 
-export type UncertaintyBasis = 'p90' | '1sigma'
+export const SOLARGIS_STANDARD_ASSUMPTIONS = {
+  /** Effective Performance Ratio relative to GHI (Excel G6 = 0.8592 -> 85.92%) */
+  prPercent: 85.92,
+  /** Annual compound module degradation rate (%/year) */
+  degradationPct: 0.55,
+  /** Satellite GHI uncertainty at P90 (%) */
+  uGhiPct: 3.5,
+  /** PV simulation uncertainty at P90 (%) */
+  uSimPct: 5.0,
+  /** 1-year Inter-Annual Weather Variability at P90 (%) */
+  uIavPct: 3.2,
+  /** Projection horizon (years) */
+  projectionYears: 25,
+} as const
 
 export interface AnnualYieldInput {
   /** Installed DC capacity in kWp */
   capacityKwp: number
   /** Annual Global Horizontal Irradiation (Solargis) in kWh/m2/year */
   ghiAnnual: number
-  /** System Performance Ratio in percent (e.g. 85.92 means 85.92%) */
-  prPercent: number
-  /** Annual module degradation rate in percent (e.g. 0.55 means 0.55%/yr) */
-  degradationPct: number
-  /** Satellite GHI uncertainty in percent (e.g. 3.5) */
-  uGhiPct: number
-  /** PV simulation uncertainty in percent (e.g. 5.0) */
-  uSimPct: number
-  /** 1-year Inter-Annual Variability in percent (e.g. 3.2) */
-  uIavPct: number
-  /**
-   * Whether uGhiPct, uSimPct, uIavPct are entered at P90 level (Excel default)
-   * or at 1-sigma (68% confidence, standard bankability report format).
-   */
-  uncertaintyBasis: UncertaintyBasis
 }
 
 export interface ScenarioResult {
@@ -57,7 +57,7 @@ export interface AnnualYieldResult {
   pvoutAnnualP50: number
   /** Daily P50 specific yield (PVOUT) in kWh/kWp/day */
   pvoutDailyP50: number
-  /** Combined P90 uncertainty as fraction */
+  /** Combined P90 uncertainty as fraction (RSS) */
   uTotalP90: number
   /** Combined standard deviation (1-sigma) as fraction */
   sigmaTotal: number
@@ -122,12 +122,6 @@ export interface LocationComparisonRow extends LocationEntry {
 export const DEFAULT_ANNUAL_YIELD_INPUT: AnnualYieldInput = {
   capacityKwp: 11800,
   ghiAnnual: 1709.0,
-  prPercent: 85.92,
-  degradationPct: 0.55,
-  uGhiPct: 3.5,
-  uSimPct: 5.0,
-  uIavPct: 3.2,
-  uncertaintyBasis: 'p90',
 }
 
 export const DEFAULT_LOCATIONS: LocationEntry[] = [
@@ -180,31 +174,18 @@ function clampNonNegative(v: number): number {
 export function calculateAnnualYield(input: AnnualYieldInput): AnnualYieldResult {
   const capacity = clampNonNegative(input.capacityKwp)
   const ghiAnnual = clampNonNegative(input.ghiAnnual)
-  const pr = clampNonNegative(input.prPercent) / 100
-  const uGhi = clampNonNegative(input.uGhiPct) / 100
-  const uSim = clampNonNegative(input.uSimPct) / 100
-  const uIav = clampNonNegative(input.uIavPct) / 100
+  const pr = SOLARGIS_STANDARD_ASSUMPTIONS.prPercent / 100
+  const uGhi = SOLARGIS_STANDARD_ASSUMPTIONS.uGhiPct / 100
+  const uSim = SOLARGIS_STANDARD_ASSUMPTIONS.uSimPct / 100
+  const uIav = SOLARGIS_STANDARD_ASSUMPTIONS.uIavPct / 100
 
   const ghiDaily = ghiAnnual / DAYS_PER_YEAR
   const pvoutAnnualP50 = ghiAnnual * pr
   const pvoutDailyP50 = pvoutAnnualP50 / DAYS_PER_YEAR
 
-  const rss = Math.sqrt(uGhi * uGhi + uSim * uSim + uIav * uIav)
-
-  let uTotalP90: number
-  let sigmaTotal: number
-  let uTotalP75: number
-
-  if (input.uncertaintyBasis === '1sigma') {
-    sigmaTotal = rss
-    uTotalP90 = Math.min(0.99, sigmaTotal * Z_SCORE_P90)
-    uTotalP75 = Math.min(0.99, sigmaTotal * Z_SCORE_P75)
-  } else {
-    // Excel default: uGhi, uSim, uIav are already expressed at P90
-    uTotalP90 = Math.min(0.99, rss)
-    sigmaTotal = uTotalP90 / Z_SCORE_P90
-    uTotalP75 = Math.min(0.99, sigmaTotal * Z_SCORE_P75)
-  }
+  const uTotalP90 = Math.sqrt(uGhi * uGhi + uSim * uSim + uIav * uIav)
+  const sigmaTotal = uTotalP90 / Z_SCORE_P90
+  const uTotalP75 = sigmaTotal * Z_SCORE_P75
 
   const makeScenario = (
     id: 'P50' | 'P75' | 'P90',
@@ -242,10 +223,10 @@ export function calculateAnnualYield(input: AnnualYieldInput): AnnualYieldResult
 
 export function calculate25YearProjection(
   input: AnnualYieldInput,
-  years = 25,
+  years = SOLARGIS_STANDARD_ASSUMPTIONS.projectionYears,
 ): Projection25YearResult {
   const base = calculateAnnualYield(input)
-  const deg = Math.min(0.5, clampNonNegative(input.degradationPct) / 100)
+  const deg = SOLARGIS_STANDARD_ASSUMPTIONS.degradationPct / 100
 
   const rows: ProjectionYearRow[] = []
   let cumulativeP50 = 0
@@ -273,20 +254,14 @@ export function calculate25YearProjection(
     })
   }
 
-  // Statistical N-year cumulative uncertainty (IAV reduces by 1/sqrt(N))
-  const uGhi = clampNonNegative(input.uGhiPct) / 100
-  const uSim = clampNonNegative(input.uSimPct) / 100
-  const uIav = clampNonNegative(input.uIavPct) / 100
-  const rssMulti = Math.sqrt(uGhi * uGhi + uSim * uSim + (uIav * uIav) / Math.max(1, years))
-
-  const uTotalP90MultiYr =
-    input.uncertaintyBasis === '1sigma'
-      ? Math.min(0.99, rssMulti * Z_SCORE_P90)
-      : Math.min(0.99, rssMulti)
-  const uTotalP75MultiYr =
-    input.uncertaintyBasis === '1sigma'
-      ? Math.min(0.99, rssMulti * Z_SCORE_P75)
-      : Math.min(0.99, (rssMulti / Z_SCORE_P90) * Z_SCORE_P75)
+  // Statistical N-year cumulative uncertainty (IAV scales by 1/sqrt(N))
+  const uGhi = SOLARGIS_STANDARD_ASSUMPTIONS.uGhiPct / 100
+  const uSim = SOLARGIS_STANDARD_ASSUMPTIONS.uSimPct / 100
+  const uIav = SOLARGIS_STANDARD_ASSUMPTIONS.uIavPct / 100
+  const uTotalP90MultiYr = Math.sqrt(
+    uGhi * uGhi + uSim * uSim + (uIav * uIav) / Math.max(1, years),
+  )
+  const uTotalP75MultiYr = (uTotalP90MultiYr / Z_SCORE_P90) * Z_SCORE_P75
 
   return {
     rows,
@@ -306,7 +281,7 @@ export function calculateLocationComparison(
   locations: LocationEntry[],
 ): LocationComparisonRow[] {
   const base = calculateAnnualYield(input)
-  const pr = clampNonNegative(input.prPercent) / 100
+  const pr = SOLARGIS_STANDARD_ASSUMPTIONS.prPercent / 100
 
   return locations.map(loc => {
     const effectiveCapacityKwp = loc.linkToMainCapacity
