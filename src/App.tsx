@@ -32,6 +32,7 @@ import StringSizingPage from './components/string-sizing/StringSizingPage'
 import DedReviewPage from './components/ded-review/DedReviewPage'
 import PdcVerifyPage from './components/pdc-verify/PdcVerifyPage'
 import CableTrayPage from './components/cable-tray/CableTrayPage'
+import AnnualYieldPage from './components/annual-yield/AnnualYieldPage'
 
 type VizTab = 'iv-curve' | 'schematic' | 'dimension' | 'safety'
 const TABS: { id: VizTab; label: string; icon: string }[] = [
@@ -404,11 +405,12 @@ function AppContent({ onSizeAcCable, onSizeDcCable, onSizeDcTray }: AppContentPr
   )
 }
 
-type AppPage = 'home' | 'string-calc' | 'cable-breaker' | 'cable-tray' | 'pfc' | 'string-sizing' | 'ded-review' | 'pdc-verify'
+type AppPage = 'home' | 'string-calc' | 'cable-breaker' | 'cable-tray' | 'pfc' | 'string-sizing' | 'ded-review' | 'pdc-verify' | 'annual-yield'
 
 const NAV_TABS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'home',          label: 'Home',                     icon: '🏠' },
   { id: 'string-calc',   label: 'PV String Configurator',   icon: '☀️' },
+  { id: 'annual-yield',  label: 'Annual Yield (Solargis)',  icon: '📊' },
   { id: 'cable-breaker', label: 'Cable & Breaker Sizing',   icon: '⚡' },
   { id: 'cable-tray',    label: 'Cable Tray Sizing',        icon: '📐' },
   { id: 'pfc',           label: 'Power Factor Correction',   icon: '🔋' },
@@ -494,6 +496,8 @@ export default function App() {
         <DedReviewPage />
       ) : page === 'pdc-verify' ? (
         <PdcVerifyPage />
+      ) : page === 'annual-yield' ? (
+        <AnnualYieldPage />
       ) : (
         <LandingPage onNavigate={(id) => navigateTo(id as AppPage)} />
       )}

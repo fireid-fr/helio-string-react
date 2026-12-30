@@ -91,6 +91,17 @@ const TOOLS: ToolCard[] = [
     color: '#06b6d4',
     gradient: 'linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%)',
   },
+  {
+    id: 'annual-yield',
+    icon: '📊',
+    title: 'Annual PV Yield (Solargis)',
+    subtitle: 'Estimasi P50, P75, P90 & Proyeksi 25 Tahun',
+    description: 'Kalkulator estimasi produksi energi tahunan (kWh/tahun) berbasis GHI Solargis dengan analisis ketidakpastian RSS (P50/P75/P90), kurva degradasi 25 tahun, perbandingan lokasi, dan ekspor Excel.',
+    features: ['P50, P75 & P90 RSS uncertainty', 'Toggle basis P90 vs 1-Sigma (σ)', 'Proyeksi degradasi 25 tahun + grafik', 'Perbandingan multi-lokasi interaktif', 'Export Excel (.xlsx) 3 sheet'],
+    ctaLabel: 'Open Annual Yield',
+    color: '#10b981',
+    gradient: 'linear-gradient(135deg, #10b981 0%, #06b6d4 100%)',
+  },
 ]
 
 /* ──────────────────── Particle / star bg effect ──────────────────── */
