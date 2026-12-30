@@ -3,7 +3,7 @@ import * as XLSX from 'xlsx'
 import {
   DEFAULT_ANNUAL_YIELD_INPUT,
   DEFAULT_LOCATIONS,
-  SOLARGIS_STANDARD_ASSUMPTIONS,
+  SOLARGIS_UNCERTAINTY_CONSTANTS,
   Z_SCORE_P75,
   Z_SCORE_P90,
   calculateAnnualYield,
@@ -44,8 +44,12 @@ const fmtAxisTick = (val: number) => {
 
 export default function AnnualYieldPage() {
   const [input, setInput] = useState<AnnualYieldInput>(DEFAULT_ANNUAL_YIELD_INPUT)
-  const [capacityDraft, setCapacityDraft] = useState<string>(String(DEFAULT_ANNUAL_YIELD_INPUT.capacityKwp))
-  const [ghiDraft, setGhiDraft] = useState<string>(String(DEFAULT_ANNUAL_YIELD_INPUT.ghiAnnual))
+  const [drafts, setDrafts] = useState<Record<keyof AnnualYieldInput, string>>({
+    capacityKwp: String(DEFAULT_ANNUAL_YIELD_INPUT.capacityKwp),
+    ghiAnnual: String(DEFAULT_ANNUAL_YIELD_INPUT.ghiAnnual),
+    prPercent: String(DEFAULT_ANNUAL_YIELD_INPUT.prPercent),
+    degradationPct: String(DEFAULT_ANNUAL_YIELD_INPUT.degradationPct),
+  })
   const [locations, setLocations] = useState<LocationEntry[]>(DEFAULT_LOCATIONS)
   const [locDrafts, setLocDrafts] = useState<Record<string, string>>({})
   const [activeTab, setActiveTab] = useState<YieldTab>('calculator')
@@ -59,42 +63,41 @@ export default function AnnualYieldPage() {
     [input, locations],
   )
 
-  const handleCapacityChange = (raw: string) => {
-    setCapacityDraft(raw)
+  const handleFieldChange = (
+    field: keyof AnnualYieldInput,
+    raw: string,
+    max = Number.POSITIVE_INFINITY,
+  ) => {
+    setDrafts(prev => ({ ...prev, [field]: raw }))
     if (raw.trim() === '') {
-      setInput(prev => ({ ...prev, capacityKwp: 0 }))
+      setInput(prev => ({ ...prev, [field]: 0 }))
       return
     }
     const parsed = parseFloat(raw)
     if (Number.isFinite(parsed)) {
-      setInput(prev => ({ ...prev, capacityKwp: Math.max(0, parsed) }))
+      const clamped = Math.min(max, Math.max(0, parsed))
+      setInput(prev => ({ ...prev, [field]: clamped }))
     }
   }
 
-  const handleCapacityBlur = () => {
-    setCapacityDraft(String(input.capacityKwp))
+  const handleFieldBlur = (field: keyof AnnualYieldInput) => {
+    setDrafts(prev => ({ ...prev, [field]: String(input[field]) }))
   }
 
-  const handleGhiChange = (raw: string) => {
-    setGhiDraft(raw)
-    if (raw.trim() === '') {
-      setInput(prev => ({ ...prev, ghiAnnual: 0 }))
-      return
-    }
-    const parsed = parseFloat(raw)
-    if (Number.isFinite(parsed)) {
-      setInput(prev => ({ ...prev, ghiAnnual: Math.max(0, parsed) }))
-    }
+  const setFieldDirect = (field: keyof AnnualYieldInput, value: number) => {
+    setInput(prev => ({ ...prev, [field]: value }))
+    setDrafts(prev => ({ ...prev, [field]: String(value) }))
   }
 
-  const handleGhiBlur = () => {
-    setGhiDraft(String(input.ghiAnnual))
-  }
-
-  const applyPreset = (capacityKwp: number, ghiAnnual: number) => {
-    setInput({ capacityKwp, ghiAnnual })
-    setCapacityDraft(String(capacityKwp))
-    setGhiDraft(String(ghiAnnual))
+  const applyPreset = (patch: Partial<AnnualYieldInput>) => {
+    const next = { ...input, ...patch }
+    setInput(next)
+    setDrafts({
+      capacityKwp: String(next.capacityKwp),
+      ghiAnnual: String(next.ghiAnnual),
+      prPercent: String(next.prPercent),
+      degradationPct: String(next.degradationPct),
+    })
   }
 
   const updateLocation = (id: string, patch: Partial<LocationEntry>) => {
@@ -153,12 +156,12 @@ export default function AnnualYieldPage() {
     const s1Rows = [
       ['KALKULATOR ANNUAL YIELD PV (P50, P75, P90) — BERBASIS GHI SOLARGIS'],
       [],
-      ['INPUT UTAMA', 'Nilai', 'Satuan', '', 'ASUMSI STANDAR (TERKUNCI)', 'Nilai', 'Catatan'],
-      ['Kapasitas Terpasang', input.capacityKwp, 'kWp', '', 'Performance Ratio (PR)', SOLARGIS_STANDARD_ASSUMPTIONS.prPercent / 100, 'Efektif terhadap GHI (Excel v2: 85.92%)'],
-      ['GHI Tahunan Solargis', input.ghiAnnual, 'kWh/m²/thn', '', 'Degradasi Tahunan', SOLARGIS_STANDARD_ASSUMPTIONS.degradationPct / 100, 'Proyeksi 25 tahun'],
-      ['GHI Harian Rata-rata', Number(year1.ghiDaily.toFixed(4)), 'kWh/m²/hari', '', 'U_GHI (P90)', SOLARGIS_STANDARD_ASSUMPTIONS.uGhiPct / 100, 'Standar Solargis 3.5%'],
-      ['PVOUT Tahunan (P50)', Number(year1.pvoutAnnualP50.toFixed(4)), 'kWh/kWp/thn', '', 'U_sim (P90)', SOLARGIS_STANDARD_ASSUMPTIONS.uSimPct / 100, 'Standar Solargis 5.0%'],
-      ['PVOUT Harian (P50)', Number(year1.pvoutDailyP50.toFixed(4)), 'kWh/kWp/hari', '', 'U_IAV (P90)', SOLARGIS_STANDARD_ASSUMPTIONS.uIavPct / 100, 'Standar Solargis 3.2%'],
+      ['INPUT UTAMA', 'Nilai', 'Satuan', '', 'PARAMETER & KETIDAKPASTIAN', 'Nilai', 'Catatan'],
+      ['Kapasitas Terpasang', input.capacityKwp, 'kWp', '', 'Performance Ratio (PR)', input.prPercent / 100, 'Dapat disesuaikan (std tropis 80%)'],
+      ['GHI Tahunan Solargis', input.ghiAnnual, 'kWh/m²/thn', '', 'Degradasi Tahunan', input.degradationPct / 100, 'Untuk proyeksi 25 tahun'],
+      ['GHI Harian Rata-rata', Number(year1.ghiDaily.toFixed(4)), 'kWh/m²/hari', '', 'U_GHI (P90, terkunci)', SOLARGIS_UNCERTAINTY_CONSTANTS.uGhiPct / 100, 'Standar Solargis 3.5%'],
+      ['PVOUT Tahunan (P50)', Number(year1.pvoutAnnualP50.toFixed(4)), 'kWh/kWp/thn', '', 'U_sim (P90, terkunci)', SOLARGIS_UNCERTAINTY_CONSTANTS.uSimPct / 100, 'Standar Solargis 5.0%'],
+      ['PVOUT Harian (P50)', Number(year1.pvoutDailyP50.toFixed(4)), 'kWh/kWp/hari', '', 'U_IAV (P90, terkunci)', SOLARGIS_UNCERTAINTY_CONSTANTS.uIavPct / 100, 'Standar Solargis 3.2%'],
       ['', '', '', '', 'Total U_P90 (RSS)', Number(year1.uTotalP90.toFixed(6)), 'Metode RSS'],
       ['', '', '', '', 'Standar Deviasi (σ)', Number(year1.sigmaTotal.toFixed(6)), `Z_90 = ${Z_SCORE_P90}`],
       ['', '', '', '', 'Total U_P75', Number(year1.uTotalP75.toFixed(6)), `Z_75 = ${Z_SCORE_P75}`],
@@ -276,15 +279,15 @@ export default function AnnualYieldPage() {
           </div>
           <div>
             <h1 className="ay-title">Annual PV Yield Estimator</h1>
-            <p className="ay-subtitle">Cukup masukkan Kapasitas (kWp) &amp; GHI Tahunan Solargis — Estimasi Cepat P50, P75, P90 &amp; Proyeksi 25 Tahun</p>
+            <p className="ay-subtitle">Estimasi P50, P75, P90 berbasis GHI Solargis — input kWp, GHI, PR &amp; Degradasi (Ketidakpastian Terkunci)</p>
           </div>
         </div>
         <div className="ay-header-actions">
           <div className="ay-presets">
-            <button className="ay-chip-btn" onClick={() => applyPreset(11800, 1709.0)}>Default (11.8 MWp)</button>
-            <button className="ay-chip-btn" onClick={() => applyPreset(11800, 1587.8)}>Samosir</button>
-            <button className="ay-chip-btn" onClick={() => applyPreset(11800, 1941.0)}>Surabaya</button>
-            <button className="ay-chip-btn" onClick={() => applyPreset(500, 1750.0)}>C&amp;I 500 kWp</button>
+            <button className="ay-chip-btn" onClick={() => applyPreset(DEFAULT_ANNUAL_YIELD_INPUT)}>Default Excel</button>
+            <button className="ay-chip-btn" onClick={() => applyPreset({ capacityKwp: 11800, ghiAnnual: 1587.8 })}>Samosir</button>
+            <button className="ay-chip-btn" onClick={() => applyPreset({ capacityKwp: 11800, ghiAnnual: 1941.0 })}>Surabaya</button>
+            <button className="ay-chip-btn" onClick={() => applyPreset({ capacityKwp: 500, ghiAnnual: 1750.0, prPercent: 80.0 })}>C&amp;I 500 kWp</button>
           </div>
           <button className="ay-export-btn" onClick={handleExportExcel}>
             📊 Export Excel (.xlsx)
@@ -294,12 +297,12 @@ export default function AnnualYieldPage() {
 
       {/* ===== Main Layout ===== */}
       <div className="ay-main-layout">
-        {/* ---------- LEFT SIDEBAR: ONLY 2 INPUTS + LOCKED STANDARD CONSTANTS ---------- */}
+        {/* ---------- LEFT SIDEBAR: INPUTS (kWp, GHI, PR, DEGRADASI) + LOCKED UNCERTAINTY ---------- */}
         <aside className="ay-sidebar">
           <div className="ay-card ay-input-card">
             <div className="ay-heading-row">
-              <h3 className="ay-section-heading">1. Input Utama</h3>
-              <span className="ay-only-badge">2 Input Saja</span>
+              <h3 className="ay-section-heading">1. Input Estimasi</h3>
+              <span className="ay-only-badge">kWp · GHI · PR · Deg</span>
             </div>
 
             <div className="ay-field">
@@ -311,9 +314,9 @@ export default function AnnualYieldPage() {
                   step="any"
                   min="0"
                   placeholder="cth. 11800"
-                  value={capacityDraft}
-                  onChange={e => handleCapacityChange(e.target.value)}
-                  onBlur={handleCapacityBlur}
+                  value={drafts.capacityKwp}
+                  onChange={e => handleFieldChange('capacityKwp', e.target.value)}
+                  onBlur={() => handleFieldBlur('capacityKwp')}
                 />
                 <span className="ay-unit">kWp</span>
               </div>
@@ -328,11 +331,59 @@ export default function AnnualYieldPage() {
                   step="any"
                   min="0"
                   placeholder="cth. 1709"
-                  value={ghiDraft}
-                  onChange={e => handleGhiChange(e.target.value)}
-                  onBlur={handleGhiBlur}
+                  value={drafts.ghiAnnual}
+                  onChange={e => handleFieldChange('ghiAnnual', e.target.value)}
+                  onBlur={() => handleFieldBlur('ghiAnnual')}
                 />
                 <span className="ay-unit">kWh/m²/thn</span>
+              </div>
+            </div>
+
+            <div className="ay-field">
+              <label htmlFor="ay-pr-input">
+                Performance Ratio (PR)
+                <span className="ay-quick-links">
+                  <button type="button" onClick={() => setFieldDirect('prPercent', 80)}>80%</button>
+                  <button type="button" onClick={() => setFieldDirect('prPercent', 85.92)}>85.92%</button>
+                </span>
+              </label>
+              <div className="ay-input-wrap">
+                <input
+                  id="ay-pr-input"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="100"
+                  placeholder="cth. 80"
+                  value={drafts.prPercent}
+                  onChange={e => handleFieldChange('prPercent', e.target.value, 100)}
+                  onBlur={() => handleFieldBlur('prPercent')}
+                />
+                <span className="ay-unit">%</span>
+              </div>
+            </div>
+
+            <div className="ay-field">
+              <label htmlFor="ay-deg-input">
+                Degradasi Modul Tahunan
+                <span className="ay-quick-links">
+                  <button type="button" onClick={() => setFieldDirect('degradationPct', 0.4)}>0.40%</button>
+                  <button type="button" onClick={() => setFieldDirect('degradationPct', 0.55)}>0.55%</button>
+                </span>
+              </label>
+              <div className="ay-input-wrap">
+                <input
+                  id="ay-deg-input"
+                  type="number"
+                  step="0.05"
+                  min="0"
+                  max="50"
+                  placeholder="cth. 0.55"
+                  value={drafts.degradationPct}
+                  onChange={e => handleFieldChange('degradationPct', e.target.value, 50)}
+                  onBlur={() => handleFieldBlur('degradationPct')}
+                />
+                <span className="ay-unit">%/thn</span>
               </div>
             </div>
 
@@ -355,48 +406,34 @@ export default function AnnualYieldPage() {
 
           <div className="ay-card ay-locked-card">
             <div className="ay-heading-row">
-              <h3 className="ay-section-heading">2. Asumsi Standar Solargis</h3>
+              <h3 className="ay-section-heading">2. Ketidakpastian Solargis</h3>
               <span className="ay-lock-badge">🔒 Terkunci</span>
             </div>
             <p className="ay-locked-desc">
-              Parameter di bawah diset tetap (read-only) sesuai standar estimasi Solargis agar hasil konsisten.
+              Parameter ketidakpastian P90/P75 diset tetap sesuai standar Solargis untuk menjaga konsistensi estimasi.
             </p>
 
             <div className="ay-const-list">
               <div className="ay-const-row">
                 <div>
-                  <span className="ay-const-label">Performance Ratio (PR)</span>
-                  <span className="ay-const-sub">Nilai Excel v2 (efektif vs GHI)</span>
-                </div>
-                <strong>{SOLARGIS_STANDARD_ASSUMPTIONS.prPercent.toFixed(2)}%</strong>
-              </div>
-              <div className="ay-const-row">
-                <div>
-                  <span className="ay-const-label">Degradasi Modul Tahunan</span>
-                  <span className="ay-const-sub">Proyeksi majemuk 25 tahun</span>
-                </div>
-                <strong>{SOLARGIS_STANDARD_ASSUMPTIONS.degradationPct.toFixed(2)}%/thn</strong>
-              </div>
-              <div className="ay-const-row">
-                <div>
                   <span className="ay-const-label">U_GHI (Satelit, P90)</span>
                   <span className="ay-const-sub">Standar Solargis</span>
                 </div>
-                <strong>{SOLARGIS_STANDARD_ASSUMPTIONS.uGhiPct.toFixed(2)}%</strong>
+                <strong>{SOLARGIS_UNCERTAINTY_CONSTANTS.uGhiPct.toFixed(2)}%</strong>
               </div>
               <div className="ay-const-row">
                 <div>
                   <span className="ay-const-label">U_sim (Simulasi PV, P90)</span>
                   <span className="ay-const-sub">Standar Solargis</span>
                 </div>
-                <strong>{SOLARGIS_STANDARD_ASSUMPTIONS.uSimPct.toFixed(2)}%</strong>
+                <strong>{SOLARGIS_UNCERTAINTY_CONSTANTS.uSimPct.toFixed(2)}%</strong>
               </div>
               <div className="ay-const-row">
                 <div>
                   <span className="ay-const-label">U_IAV (Cuaca 1-Thn, P90)</span>
                   <span className="ay-const-sub">Standar Solargis</span>
                 </div>
-                <strong>{SOLARGIS_STANDARD_ASSUMPTIONS.uIavPct.toFixed(2)}%</strong>
+                <strong>{SOLARGIS_UNCERTAINTY_CONSTANTS.uIavPct.toFixed(2)}%</strong>
               </div>
             </div>
 
@@ -554,10 +591,10 @@ export default function AnnualYieldPage() {
                 {showNotes && (
                   <div className="ay-notes-body">
                     <ul>
-                      <li><strong>Estimasi Cepat (2 Input):</strong> Hanya memerlukan Kapasitas DC (kWp) dan GHI Tahunan Solargis. Parameter PR (85.92%), degradasi (0.55%/thn), dan ketidakpastian RSS dikunci sesuai workbook <code>Kalkulator_Annual_kWh_PV_Solargis-v2.xlsx</code>.</li>
-                      <li><strong>Catatan PR &amp; GHI vs POA:</strong> Nilai PR <code>85.92%</code> adalah PR efektif terhadap GHI sesuai sel <code>G6</code> Excel v2 (catatan: standar PR tropis terhadap POA umumnya ~80%). Untuk studi bankability detail, verifikasi ulang dengan simulasi PVsyst berbasis GTI/POA.</li>
+                      <li><strong>Input Fleksibel:</strong> Pengguna mengatur Kapasitas DC (kWp), GHI Tahunan Solargis, Performance Ratio (PR), dan laju degradasi tahunan. Parameter ketidakpastian RSS dikunci sesuai standar Solargis di workbook <code>Kalkulator_Annual_kWh_PV_Solargis-v2.xlsx</code>.</li>
+                      <li><strong>Catatan PR &amp; GHI vs POA:</strong> Default PR <code>85.92%</code> mengikuti sel <code>G6</code> Excel v2 (PR efektif terhadap GHI); untuk estimasi konservatif PV tropis terhadap POA, klik pintasan <code>80%</code>.</li>
                       <li><strong>Ketidakpastian RSS (P90/P75):</strong> <code>U_P90 = √(3.5² + 5.0² + 3.2²) = 6.89%</code>, <code>σ = U_P90 / 1.282 = 5.38%</code>, dan <code>U_P75 = σ × 0.675 = 3.63%</code>.</li>
-                      <li><strong>Proyeksi 25 Tahun:</strong> Degradasi majemuk <code>(1 − 0.55%)^(t−1)</code>. Total 25 tahun P90 menjumlahkan P90 1-tahunan (konservatif); referensi P90 statistik multi-tahun (<code>U_IAV / √25</code>) juga ditampilkan di tab Proyeksi 25 Tahun.</li>
+                      <li><strong>Proyeksi 25 Tahun:</strong> Degradasi majemuk <code>(1 − d)^(t−1)</code>. Total 25 tahun P90 menjumlahkan P90 1-tahunan (konservatif); referensi P90 statistik multi-tahun (<code>U_IAV / √25</code>) juga ditampilkan di tab Proyeksi 25 Tahun.</li>
                     </ul>
                   </div>
                 )}
@@ -638,14 +675,14 @@ export default function AnnualYieldPage() {
                   </div>
                 ) : (
                   <div className="ay-empty-chart">
-                    Masukkan nilai Kapasitas (kWp) dan GHI Tahunan lebih dari 0 untuk menampilkan kurva proyeksi 25 tahun.
+                    Masukkan Kapasitas (kWp), GHI Tahunan, dan PR lebih dari 0 untuk menampilkan kurva proyeksi 25 tahun.
                   </div>
                 )}
               </div>
 
               {/* 25-Year Table */}
               <div className="ay-card">
-                <h3 className="ay-card-title">Tabel Proyeksi Tahunan (Degradasi {SOLARGIS_STANDARD_ASSUMPTIONS.degradationPct}%/tahun)</h3>
+                <h3 className="ay-card-title">Tabel Proyeksi Tahunan (Degradasi {input.degradationPct}%/tahun)</h3>
                 <div className="ay-table-wrap ay-table-scroll">
                   <table className="ay-table">
                     <thead>
@@ -694,7 +731,7 @@ export default function AnnualYieldPage() {
                   <div>
                     <h3 className="ay-card-title">Perbandingan Annual Yield Antar Lokasi</h3>
                     <p className="ay-card-desc">
-                      Input hanya kWp &amp; GHI Tahunan. PR ({SOLARGIS_STANDARD_ASSUMPTIONS.prPercent}%) serta ketidakpastian P75 ({fmtPct2(year1.uTotalP75)}) / P90 ({fmtPct2(year1.uTotalP90)}) mengikuti standar Solargis.
+                      PR ({input.prPercent}%) serta ketidakpastian P75 ({fmtPct2(year1.uTotalP75)}) / P90 ({fmtPct2(year1.uTotalP90)}) terhubung otomatis ke panel utama.
                     </p>
                   </div>
                   <button className="ay-add-btn" onClick={addLocation}>+ Tambah Lokasi</button>

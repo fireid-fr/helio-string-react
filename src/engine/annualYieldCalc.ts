@@ -1,23 +1,21 @@
 /**
  * Annual PV Yield Calculator (P50, P75, P90) — Solargis GHI Methodology
  *
- * Estimation-focused calculation engine with ONLY 2 primary user inputs:
- *  - capacityKwp (Installed DC capacity in kWp)
- *  - ghiAnnual   (Annual Solargis GHI in kWh/m2/year)
+ * Estimation-focused calculation engine with 4 user-adjustable inputs:
+ *  - capacityKwp    (Installed DC capacity in kWp)
+ *  - ghiAnnual      (Annual Solargis GHI in kWh/m2/year)
+ *  - prPercent      (System Performance Ratio in %, default 85.92%)
+ *  - degradationPct (Annual compound module degradation in %/year, default 0.55%)
  *
- * All standard Solargis assumptions (PR, annual degradation, U_GHI, U_sim, U_IAV)
- * are locked to standard constants matching Kalkulator_Annual_kWh_PV_Solargis-v2.xlsx.
+ * Solargis uncertainty constants (U_GHI, U_sim, U_IAV at P90) remain locked
+ * to standard Solargis values matching Kalkulator_Annual_kWh_PV_Solargis-v2.xlsx.
  */
 
 export const Z_SCORE_P90 = 1.282
 export const Z_SCORE_P75 = 0.675
 export const DAYS_PER_YEAR = 365
 
-export const SOLARGIS_STANDARD_ASSUMPTIONS = {
-  /** Effective Performance Ratio relative to GHI (Excel G6 = 0.8592 -> 85.92%) */
-  prPercent: 85.92,
-  /** Annual compound module degradation rate (%/year) */
-  degradationPct: 0.55,
+export const SOLARGIS_UNCERTAINTY_CONSTANTS = {
   /** Satellite GHI uncertainty at P90 (%) */
   uGhiPct: 3.5,
   /** PV simulation uncertainty at P90 (%) */
@@ -33,6 +31,10 @@ export interface AnnualYieldInput {
   capacityKwp: number
   /** Annual Global Horizontal Irradiation (Solargis) in kWh/m2/year */
   ghiAnnual: number
+  /** System Performance Ratio in percent (0–100, default 85.92) */
+  prPercent: number
+  /** Annual compound module degradation rate in percent/year (0–50, default 0.55) */
+  degradationPct: number
 }
 
 export interface ScenarioResult {
@@ -122,6 +124,8 @@ export interface LocationComparisonRow extends LocationEntry {
 export const DEFAULT_ANNUAL_YIELD_INPUT: AnnualYieldInput = {
   capacityKwp: 11800,
   ghiAnnual: 1709.0,
+  prPercent: 85.92,
+  degradationPct: 0.55,
 }
 
 export const DEFAULT_LOCATIONS: LocationEntry[] = [
@@ -167,6 +171,11 @@ export const DEFAULT_LOCATIONS: LocationEntry[] = [
   },
 ]
 
+function clampRange(v: number, min: number, max: number): number {
+  if (!Number.isFinite(v)) return min
+  return Math.min(max, Math.max(min, v))
+}
+
 function clampNonNegative(v: number): number {
   return Number.isFinite(v) && v > 0 ? v : 0
 }
@@ -174,10 +183,10 @@ function clampNonNegative(v: number): number {
 export function calculateAnnualYield(input: AnnualYieldInput): AnnualYieldResult {
   const capacity = clampNonNegative(input.capacityKwp)
   const ghiAnnual = clampNonNegative(input.ghiAnnual)
-  const pr = SOLARGIS_STANDARD_ASSUMPTIONS.prPercent / 100
-  const uGhi = SOLARGIS_STANDARD_ASSUMPTIONS.uGhiPct / 100
-  const uSim = SOLARGIS_STANDARD_ASSUMPTIONS.uSimPct / 100
-  const uIav = SOLARGIS_STANDARD_ASSUMPTIONS.uIavPct / 100
+  const pr = clampRange(input.prPercent, 0, 100) / 100
+  const uGhi = SOLARGIS_UNCERTAINTY_CONSTANTS.uGhiPct / 100
+  const uSim = SOLARGIS_UNCERTAINTY_CONSTANTS.uSimPct / 100
+  const uIav = SOLARGIS_UNCERTAINTY_CONSTANTS.uIavPct / 100
 
   const ghiDaily = ghiAnnual / DAYS_PER_YEAR
   const pvoutAnnualP50 = ghiAnnual * pr
@@ -223,10 +232,10 @@ export function calculateAnnualYield(input: AnnualYieldInput): AnnualYieldResult
 
 export function calculate25YearProjection(
   input: AnnualYieldInput,
-  years = SOLARGIS_STANDARD_ASSUMPTIONS.projectionYears,
+  years = SOLARGIS_UNCERTAINTY_CONSTANTS.projectionYears,
 ): Projection25YearResult {
   const base = calculateAnnualYield(input)
-  const deg = SOLARGIS_STANDARD_ASSUMPTIONS.degradationPct / 100
+  const deg = clampRange(input.degradationPct, 0, 50) / 100
 
   const rows: ProjectionYearRow[] = []
   let cumulativeP50 = 0
@@ -255,9 +264,9 @@ export function calculate25YearProjection(
   }
 
   // Statistical N-year cumulative uncertainty (IAV scales by 1/sqrt(N))
-  const uGhi = SOLARGIS_STANDARD_ASSUMPTIONS.uGhiPct / 100
-  const uSim = SOLARGIS_STANDARD_ASSUMPTIONS.uSimPct / 100
-  const uIav = SOLARGIS_STANDARD_ASSUMPTIONS.uIavPct / 100
+  const uGhi = SOLARGIS_UNCERTAINTY_CONSTANTS.uGhiPct / 100
+  const uSim = SOLARGIS_UNCERTAINTY_CONSTANTS.uSimPct / 100
+  const uIav = SOLARGIS_UNCERTAINTY_CONSTANTS.uIavPct / 100
   const uTotalP90MultiYr = Math.sqrt(
     uGhi * uGhi + uSim * uSim + (uIav * uIav) / Math.max(1, years),
   )
@@ -281,7 +290,7 @@ export function calculateLocationComparison(
   locations: LocationEntry[],
 ): LocationComparisonRow[] {
   const base = calculateAnnualYield(input)
-  const pr = SOLARGIS_STANDARD_ASSUMPTIONS.prPercent / 100
+  const pr = clampRange(input.prPercent, 0, 100) / 100
 
   return locations.map(loc => {
     const effectiveCapacityKwp = loc.linkToMainCapacity
